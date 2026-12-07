@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow352267.simplicial_iff_facet_card",
+    "Mathoverflow352267.pyramid_apex_decomposition",
+    "Mathoverflow352267.corank_one_and_fixed_dim_two",
+    "Mathoverflow352267.corank_two_exact_and_asymptotic",
+    "Mathoverflow352267.corank_three_standard_gale_reduction",
+    "Mathoverflow352267.corank_three_simplicial_exact_and_egf",
+    "Mathoverflow352267.corank_three_apex_free_exact_and_egf",
+    "Mathoverflow352267.corank_three_general_exact_and_egf",
+    "Mathoverflow352267.corank_three_small_dimensions",
+    "Mathoverflow352267.asymptotic_constants_and_bounds",
+    "Mathoverflow352267.corank_three_simplicial_and_general_asymptotics",
+    "Mathoverflow352267.corank_three_poisson_apex_distribution",
+    "Mathoverflow352267.corank_three_proportion_second_order_asymptotic",
+    "Mathoverflow352267.corank_three_proportion_tendsto_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

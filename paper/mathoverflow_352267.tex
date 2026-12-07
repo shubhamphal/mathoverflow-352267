@@ -1,0 +1,832 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\setlist[enumerate]{label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+\raggedbottom
+\emergencystretch=1.5em
+
+\title[Simplicial $d$-Polytopes on $d + 3$ Labelled Vertices]{Exact Enumeration and Asymptotic Proportion of Simplicial $d$-Polytopes on $d + 3$ Labelled Vertices}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 52B05, 05A16; Secondary 05A15, 52B11, 52B35.}
+\keywords{Convex polytopes, simplicial polytopes, labelled combinatorial types, Gale diagrams, transfer matrix, exponential generating functions, inverse Tribonacci constant, singularity analysis, Poisson limit}
+
+\begin{document}
+
+\begin{abstract}
+For integers $n > d \ge 1$, let $c(n, d)$ denote the number of combinatorial types of full-dimensional convex $d$-polytopes on $n$ labelled vertices, and let $c_s(n, d)$ denote the number of those types that are simplicial. We prove that $\lim_{d \to \infty} c_s(d + 3, d) / c(d + 3, d) = 0$, determining the exact labelled counts, closed-form exponential generating functions, pyramid-apex limit distribution, and sharp asymptotic expansions along $n = d + 3$, together with the baseline regimes $n = d + 1$, fixed $d = 2$, and $n = d + 2$. Using affine Gale duality and facial contraction of empty adjacent ray pairs, we establish a bijection between labelled apex-free $(d + 3)$-vertex $d$-polytopes ($d \ge 2$) and free orbits of size $4r$ of the dihedral group $D_{2r}$ acting on contracted two-dimensional standard Gale diagrams with $r \ge 2$ diameters. Evaluating the resulting orbit sums via a twisted three-state diameter transfer matrix and an exact finite-diameter half-plane correction for $r \in \{2, 3, 4\}$ yields, with $u = e^x - 1$, the exponential generating functions $F_s(x) = -\frac{1}{4}\ln(2 - e^x) + \frac{x}{4} - \frac{u}{2} - \frac{x}{2}u^2 + \frac{x^2}{2}u - \frac{x^3}{6}$ for $c_s(n, n - 3)$ ($n \ge 5$), $C_0(x) = -\frac{1}{4}\ln(1 - u - u^2 - u^3) + \frac{x}{4} + P_{\mathrm{corr}}(x)$ for the apex-free counts $c_0(n)$ ($n \ge 5$, where $P_{\mathrm{corr}}$ is an explicit thirteen-term polynomial in $x$ and $u$), and $C(x) = e^x C_0(x)$ for $c(n, n - 3)$ ($n \ge 5$), as well as explicit closed-form integer formulas. Letting $u_* \approx 0.543689$ be the unique real root of $u^3 + u^2 + u = 1$, $x_* = \ln(1 + u_*) \approx 0.434175$, $\rho_* = x_* / \ln 2 \approx 0.626382$, and $C_* = (1 + u_*)^{-1} \approx 0.647799$, complex singularity subtraction and Cauchy coefficient bounds give $c_s(d + 3, d) = \frac{(d + 2)!}{4(\ln 2)^{d + 3}}\bigl(1 + O((3/4)^{d + 3})\bigr)$, $c_0(d + 3) = \frac{(d + 2)!}{4 x_*^{d + 3}}\bigl(1 + O((9/10)^{d + 3})\bigr)$, a limiting $\mathrm{Poisson}(x_*)$ distribution for the number of pyramid apices, the second-order proportion law $\frac{c_s(d + 3, d)}{c(d + 3, d)} = C_* \rho_*^{d + 3}\bigl(1 - \frac{x_*}{d + 3} + O((d + 3)^{-2})\bigr)$, and $\lim_{d \to \infty} \bigl(c_s(d + 3, d) / c(d + 3, d)\bigr)^{1/d} = \rho_*$.
+\end{abstract}
+
+\maketitle
+
+
+\section{Introduction}\label{sec:1}
+
+
+\subsection{Problem statement and context}\label{subsec:1.1}
+
+
+A convex $d$-polytope in $\mathbb{R}^d$ with $n$ vertices indexed by $[n] = \{0, 1, \dots, n - 1\}$ induces a vertex-face incidence system $\mathcal{L} \subseteq 2^{[n]}$ consisting of the vertex sets of all faces (including the empty face and the improper face $[n]$). Two full-dimensional convex $d$-polytopes on the labelled vertex set $[n]$ have the same \emph{labelled combinatorial type} if their vertex-face incidence systems in $2^{[n]}$ coincide; general conventions on convex polytopes, face lattices, and Gale diagrams follow Gr\"unbaum \cite{Gru03}, Pineda-Villavicencio \cite{PV24}, and Ziegler \cite{Zie95}. Let $c(n, d)$ be the number of labelled combinatorial types of full-dimensional convex $d$-polytopes on $n$ labelled vertices, and let $c_s(n, d) \le c(n, d)$ be the number of those types that are \emph{simplicial}, meaning that every proper face is affinely independent (equivalently, every facet has cardinality $d$). When $n \le d$, no subset of $\mathbb{R}^d$ of size $n$ spans $\mathbb{R}^d$ affinely, so $c_s(n, d) = c(n, d) = 0$.
+
+In MathOverflow question 352267 \cite{PV20}, Guillermo Pineda-Villavicencio defined $c_s(n, d)$ and $c(n, d)$ for $d$-polytopes on $n$ labelled vertices and asked for estimates of the asymptotic proportion $c_s(n, d) / c(n, d)$ in two regimes: (1) for fixed dimension $d$ as $n \to \infty$, and (2) along a prescribed vertex growth $n = g(d)$, specifically asking for $\lim_{d \to \infty} c_s(d + 3, d) / c(d + 3, d)$, with full-dimensionality confirmed in discussion with M. Winter \cite{PV20}.
+
+The present paper resolves the diagonal limit $n = d + 3$ completely in the labelled model: we obtain closed-form integer formulas and real-analytic exponential generating functions for $c_s(d + 3, d)$, for the apex-free count $c_0(d + 3)$, and for $c(d + 3, d)$, prove the exact limiting $\mathrm{Poisson}(x_*)$ law for pyramid apices, derive exponential-error asymptotics for $c_s(d + 3, d)$ and $c_0(d + 3)$ together with the sharp second-order asymptotic expansion of $c(d + 3, d)$ and of the proportion $c_s(d + 3, d) / c(d + 3, d)$, and deduce $\lim_{d \to \infty} c_s(d + 3, d) / c(d + 3, d) = 0$. To place the corank-three behavior in complete context across low corank and low dimension, we also derive from the same framework the exact labelled counts and limiting proportions for $n = d + 1$ ($\lim = 1$), fixed dimension $d = 2$ ($\lim = 1$), and $n = d + 2$ ($c_s(d + 2, d) / c(d + 2, d) \sim \frac{4}{9}(2/3)^d \to 0$).
+
+\subsection{Main results}\label{subsec:1.2}
+
+
+For a labelled combinatorial type $\mathcal{L} \subseteq 2^{[n]}$, a vertex $i \in [n]$ is a \emph{pyramid apex} if $[n] \setminus \{i\} \in \mathcal{L}$; write $\mathrm{ap}(\mathcal{L}) = \{i \in [n] : [n] \setminus \{i\} \in \mathcal{L}\}$. Let $c^{(z)}(n, d)$ denote the number of labelled combinatorial types $\mathcal{L}$ of full-dimensional $d$-polytopes on $[n]$ with $|\mathrm{ap}(\mathcal{L})| = z$, and set $c_0(n, d) = c^{(0)}(n, d)$ (the \emph{apex-free} types). When $n = d + 3$ with $d \ge 2$, we abbreviate $c_0(d + 3) = c_0(d + 3, d)$. Write $S(n, k)$ for the Stirling numbers of the second kind, defined by $S(0, 0) = 1$, $S(n, 0) = S(0, k) = 0$ for $n, k \ge 1$, and $S(n + 1, k + 1) = S(n, k) + (k + 1) S(n, k + 1)$.
+
+\begin{theorem}[{Baseline regimes and pyramid decomposition}]\label{the:1.1}
+
+For all integers $n, d \ge 0$ and every $0 \le z \le d$,
+\begin{equation}\label{eq:1}
+c^{(z)}(n, d) = \binom{n}{z} c_0(n - z, d - z), \qquad c(n, d) = \sum_{z = 0}^{n} c^{(z)}(n, d).
+\end{equation}
+
+Moreover:
+\begin{enumerate}
+\item \textup{(}Corank $1$.\textup{)} For every $d \ge 0$, $c_s(d + 1, d) = c(d + 1, d) = 1$, so $\lim_{d \to \infty} c_s(d + 1, d) / c(d + 1, d) = 1$.
+\item \textup{(}Fixed dimension $2$.\textup{)} For every $n \ge 3$, $c_s(n, 2) = c(n, 2) = (n - 1)! / 2$, and hence $\lim_{n \to \infty} c_s(n, 2) / c(n, 2) = 1$.
+\item \textup{(}Corank $2$.\textup{)} For every $d \ge 2$,
+\begin{equation}\label{eq:2}
+c_s(d + 2, d) = 2^{d + 1} - d - 3, \qquad c(d + 2, d) = \frac{3^{d + 2} - (d + 4) 2^{d + 2} + (d + 2)(d + 3) + 1}{2},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:3}
+\lim_{d \to \infty} \frac{c_s(d + 2, d) / c(d + 2, d)}{(4 / 9)(2 / 3)^d} = 1, \qquad \lim_{d \to \infty} \frac{c_s(d + 2, d)}{c(d + 2, d)} = 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+To state the exact enumeration in corank $3$, define the \emph{Tribonacci block coefficients} $T(k, m) \in \mathbb{N}$ (representing $m! [x^m] (u + u^2 + u^3)^k$ for $u = e^x - 1$) recursively by $T(0, 0) = 1$, $T(0, m) = 0$ for $m \ge 1$, and
+\begin{equation}\label{eq:4}
+T(k + 1, m) = \sum_{j = 1}^{m} \binom{m}{j} (3^j + 2 - 2 \cdot 2^j)\, T(k, m - j) \qquad (k \ge 0,\; m \ge 0).
+\end{equation}
+
+Define also the thirteen-term entire correction function (with $u = e^x - 1$)
+\begin{equation}\label{eq:5}
+\begin{aligned}
+P_{\mathrm{corr}}(x) &= -\frac{1}{2} u - \frac{1}{4} u^2 - \frac{1}{2} u^3 - x\Bigl(\frac{1}{2} u^2 + 2 u^3 + \frac{3}{2} u^4 + \frac{1}{2} u^5\Bigr) \\
+&\quad + x^2\Bigl(\frac{1}{2} u + \frac{9}{4} u^2 + \frac{1}{2} u^3\Bigr) - x^3\Bigl(\frac{1}{6} + u\Bigr) + \frac{1}{8} x^4.
+\end{aligned}
+\end{equation}
+
+Let $u_*$ denote the unique real root of the inverse-Tribonacci cubic
+\begin{equation}\label{eq:6}
+u_* + u_*^2 + u_*^3 = 1,
+\end{equation}
+
+and define the associated singularity, exponential base, and prefactor constants
+\begin{equation}\label{eq:7}
+x_* = \ln(1 + u_*), \qquad \rho_* = \frac{x_*}{\ln 2} = \frac{\ln(1 + u_*)}{\ln 2}, \qquad C_* = \frac{1}{1 + u_*} = e^{-x_*}.
+\end{equation}
+
+\begin{theorem}[{Contracted Gale-orbit bijection and exact corank-three enumeration}]\label{the:1.2}
+
+For every $m \ge 5$, labelled combinatorial types of apex-free $(m - 3)$-polytopes on $[m]$ stand in bijection with orbits of the dihedral group $D_{2r}$ ($2 \le r \le m$) acting on contracted two-dimensional standard Gale diagrams $B : \mathbb{Z}_{2r} \to 2^{[m]}$; every such orbit has cardinality exactly $4r$, and simplicial types correspond precisely to diagrams with no opposite occupied rays. As a consequence, for every $d \ge 2$ and $n = d + 3 \ge 5$:
+\begin{enumerate}
+\item \textup{(}Simplicial closed form.\textup{)}
+\begin{equation}\label{eq:8}
+c_s(d + 3, d) = S(n, 3) + \binom{n}{2} - n\, S(n - 1, 2) + \sum_{j = 2}^{\lfloor (n - 1) / 2 \rfloor} \frac{(2j)!}{2}\, S(n, 2j + 1).
+\end{equation}
+\item \textup{(}Apex-free closed form.\textup{)} Each $T(k, m)$ is divisible by $k$ ($k \ge 1$), $\sum_{k = 1}^{m} T(k, m) / k$ is divisible by $4$ ($m \ge 5$), and for every $m \ge 5$,
+\begin{equation}\label{eq:9}
+\begin{aligned}
+c_0(m) &= \frac{1}{4}\sum_{k = 1}^{m} \frac{T(k, m)}{k} + \binom{m}{2}\bigl(1 + 9 S(m - 2, 2) + 6 S(m - 2, 3)\bigr) - 2^{m - 2} - 3 S(m, 3) \\
+&\quad - m\bigl(S(m - 1, 2) + 12 S(m - 1, 3) + 36 S(m - 1, 4) + 60 S(m - 1, 5)\bigr) - 6\binom{m}{3}.
+\end{aligned}
+\end{equation}
+\item \textup{(}General closed form.\textup{)} For every $d \ge 2$ ($n = d + 3 \ge 5$), $c^{(z)}(n, d) = 0$ for $z \ge d - 1$ and
+\begin{equation}\label{eq:10}
+c(d + 3, d) = \sum_{z = 0}^{d - 2} \binom{d + 3}{z} c_0(d + 3 - z).
+\end{equation}
+\end{enumerate}
+
+In particular, for $d = 2, 3, 4, 5$ ($n = 5, 6, 7, 8$), one has $c_s(d + 3, d) = 12, 195, 2145, 23170$, $c_0(d + 3) = 12, 1155, 36270, 820225$, and $c(d + 3, d) = 12, 1227, 44607, 1143397$.
+\end{theorem}
+
+\begin{theorem}[{Exponential generating functions in corank three}]\label{the:1.3}
+
+Write $u = e^x - 1$.
+\begin{enumerate}
+\item For every $x \in \mathbb{R}$ with $|x| < \ln 2$, the series $\sum_{n = 5}^{\infty} c_s(n, n - 3) \frac{x^n}{n!}$ converges to
+\begin{equation}\label{eq:11}
+F_s(x) = -\frac{1}{4}\ln(2 - e^x) + \frac{x}{4} - \frac{u}{2} - \frac{x}{2} u^2 + \frac{x^2}{2} u - \frac{x^3}{6}.
+\end{equation}
+\item For every $x \in \mathbb{R}$ with $|x| < x_* = \ln(1 + u_*)$, the series $\sum_{m = 5}^{\infty} c_0(m) \frac{x^m}{m!}$ and $\sum_{n = 5}^{\infty} c(n, n - 3) \frac{x^n}{n!}$ converge respectively to
+\begin{equation}\label{eq:12}
+C_0(x) = -\frac{1}{4}\ln(1 - u - u^2 - u^3) + \frac{x}{4} + P_{\mathrm{corr}}(x), \qquad C(x) = e^x C_0(x).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{Sharp individual asymptotics and Poisson pyramid-apex law}]\label{the:1.4}
+
+The constants in \eqref{eq:6} and \eqref{eq:7} satisfy the rigorous five-decimal enclosures
+\begin{equation}\label{eq:13}
+\begin{aligned}
+0.543689 < u_* < 0.543690, &\qquad 0.43417 < x_* < 0.43418, \\
+0.62638 < \rho_* < 0.62639, &\qquad 0.64779 < C_* < 0.64780.
+\end{aligned}
+\end{equation}
+
+There exist constants $K_1, K_2, K_3 > 0$ such that for every integer $d \ge 2$,
+\begin{equation}\label{eq:14}
+\left|\frac{c_s(d + 3, d)}{(d + 2)! / \bigl(4 (\ln 2)^{d + 3}\bigr)} - 1\right| \le K_1 \Bigl(\frac{3}{4}\Bigr)^{d + 3},
+\end{equation}
+\begin{equation}\label{eq:15}
+\left|\frac{c_0(d + 3)}{(d + 2)! / \bigl(4 x_*^{d + 3}\bigr)} - 1\right| \le K_2 \Bigl(\frac{9}{10}\Bigr)^{d + 3},
+\end{equation}
+\begin{equation}\label{eq:16}
+\left|\frac{c(d + 3, d)}{\frac{1 + u_*}{4}\, (d + 2)! / x_*^{d + 3}} - \Bigl(1 + \frac{x_*}{d + 3}\Bigr)\right| \le \frac{K_3}{(d + 3)^2}.
+\end{equation}
+
+Furthermore, for every integer $z \ge 0$, the proportion of labelled $(d + 3)$-vertex $d$-polytopes having exactly $z$ pyramid apices converges to the $\mathrm{Poisson}(x_*)$ point mass:
+\begin{equation}\label{eq:17}
+\lim_{d \to \infty} \frac{c^{(z)}(d + 3, d)}{c(d + 3, d)} = e^{-x_*} \frac{x_*^z}{z!} = C_* \frac{x_*^z}{z!}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[{Second-order asymptotic proportion and resolution of the diagonal limit}]\label{the:1.5}
+
+There exists a constant $K > 0$ such that for every integer $d \ge 2$,
+\begin{equation}\label{eq:18}
+\left|\frac{c_s(d + 3, d) / c(d + 3, d)}{C_* \rho_*^{d + 3}} - \Bigl(1 - \frac{x_*}{d + 3}\Bigr)\right| \le \frac{K}{(d + 3)^2}.
+\end{equation}
+
+Consequently,
+\begin{equation}\label{eq:19}
+\lim_{d \to \infty} \frac{c_s(d + 3, d) / c(d + 3, d)}{C_* \rho_*^{d + 3}} = 1, \qquad \lim_{d \to \infty} \left(\frac{c_s(d + 3, d)}{c(d + 3, d)}\right)^{1 / d} = \rho_*,
+\end{equation}
+
+and in particular
+\begin{equation}\label{eq:20}
+\lim_{d \to \infty} \frac{c_s(d + 3, d)}{c(d + 3, d)} = 0.
+\end{equation}
+\end{theorem}
+
+\subsection{Relation to prior work and open regimes}\label{subsec:1.3}
+
+
+The \emph{unlabelled} enumeration of $d$-polytopes with few vertices has a classical history. For $d + 2$ vertices, Gr\"unbaum \cite[Section~6.1]{Gru03} gives $\lfloor d^2 / 4 \rfloor$ unlabelled simplicial types and $\sum_{k = 2}^{d} \lfloor k^2 / 4 \rfloor$ unlabelled general types, so the unlabelled proportion decays only algebraically as $3 / d$, in sharp contrast with the labelled exponential decay $\frac{4}{9}(2 / 3)^d$ of Theorem 1.1(3) (where for $d = 2, 3, 4, 5, 6, \dots$ the sequence $c(d + 2, d) = 3, 25, 130, 546, 2037, \dots$ coincides numerically with entry A112495 of the On-Line Encyclopedia of Integer Sequences).
+
+For $d + 3$ vertices in the unlabelled model, Perles (presented in Gr\"unbaum \cite[Section~6.3, pp. 108--113]{Gru03}) established the closed-form unlabelled simplicial count via two-dimensional standard Gale diagrams and dihedral cycle indices; Mani \cite{Man72} enumerated unlabelled triangulated spheres with $d + 3$ vertices; Altshuler and McMullen \cite{AM73} and McMullen \cite{McM74} counted unlabelled neighbourly $(d + 3)$-vertex $d$-polytopes; and Lloyd \cite{Llo70} determined the exact unlabelled count of all $(d + 3)$-vertex $d$-polytopes via P\'olya cycle-index sums over two-dimensional standard Gale diagrams, later revisited and given bivariate ordinary generating functions and asymptotic form by Fusy \cite{Fus06} (with low-vertex three-dimensional polyhedra catalogued in Britton and Dunitz \cite{BD73}; for $d = 3$, the $2$ unlabelled simplicial octahedron and bicapped-tetrahedron types carry $6! / 48 + 6! / 4 = 15 + 180 = 195$ labellings and the $7$ unlabelled six-vertex $3$-polytopes carry $15 + 180 + 180 + 360 + 360 + 60 + 72 = 1227$ labellings, comprising $1155$ apex-free types and $72$ pentagonal pyramids, matching Theorem 1.2).
+
+Conceptually, the passage from the unlabelled generating functions of Perles \cite{Gru03}, Lloyd \cite{Llo70}, and Fusy \cite{Fus06} to the labelled exponential generating functions of Theorem 1.3 replaces the unlabelled nonempty-ray ordinary generating function $z / (1 - z)$ by the labelled nonempty-set exponential generating function $u = e^x - 1$: under $u = z / (1 - z)$, the unlabelled dominant factor $(1 - 4z + 4z^2 - 2z^3) / (1 - z)^3$ of Lloyd \cite{Llo70} and Fusy \cite{Fus06} transforms directly into the inverse-Tribonacci factor $1 - u - u^2 - u^3$, while the pyramid factor $(1 - z)^{-1}$ becomes $e^x$. At the same time, two genuinely distinct phenomena occur in the labelled model. First, every contracted standard Gale diagram on $[m]$ ($m \ge 5$) has trivial stabilizer in $D_{2r}$ (Theorem 4.4), so all higher cycle-index terms of order $e \ge 2$ vanish identically and the entire EGF reduces to a single logarithmic term plus the explicit thirteen-term polynomial $P_{\mathrm{corr}}(x)$ (the sequences $c_s(d + 3, d)$, $c_0(d + 3)$, and $c(d + 3, d)$ do not appear to have been recorded previously in the literature or in the OEIS). Second, the nonlinear composition $u = e^x - 1$ compresses the singularity ratio: in the unlabelled model the simplicial and general singularities are $z_s = 1 / 2$ and $z_* = u_* / (1 + u_*) = (1 + u_*^{-1})^{-1} \approx 0.352201$, giving unlabelled exponential decay base $z_* / z_s = 2 / (1 + u_*^{-1}) \approx 0.704402$, whereas in the labelled model $x_s = \ln(1 + 1) = \ln 2$ and $x_* = \ln(1 + u_*)$ yield the strictly smaller exponential decay base $\rho_* = \ln(1 + u_*) / \ln 2 \approx 0.626382$, accompanied by a $\mathrm{Poisson}(x_*)$ (rather than $\mathrm{Geometric}(1 - z_*)$) pyramid-apex distribution and an $O(1 / d)$ finite-size shift $-x_* / (d + 3)$ coming from the ratio $n / (n - z)$ between $(n - 1)!$ and $n! / (n - z)$. Our analytic extraction in Section 6 follows the singularity-analysis philosophy of Flajolet and Sedgewick \cite{FS09} via a direct removable-singularity subtraction and termwise integration of the Cauchy power series requiring neither complex logarithm branches nor Hankel contours.
+
+Several companion regimes from \cite{PV20} remain outside our scope or open in general. For fixed dimension $d = 3$, Steinitz's theorem identifies $3$-polytopes with $3$-connected planar graphs and simplicial $3$-polytopes with maximal ($3$-connected) planar triangulations; combining Tutte's enumeration of planar triangulations and planar maps \cite{Tut62,Tut63} with the asymptotic enumeration of labelled $3$-connected planar graphs recorded in Bender, Gao, and Wormald \cite[Section~1--2]{BGW02} (see also Gim\'enez and Noy \cite{GN09}) shows that $\lim_{n \to \infty} c_s(n, 3) / c(n, 3) = 0$ at an exponential rate (since $c_s(n, 3) / n!$ has exponential growth base $256 / 27 \approx 9.481481$ by \cite{Tut62}, strictly smaller than the exponential growth base $16(17 + 7\sqrt{7}) / 27 \approx 21.049042$ of $c(n, 3) / n!$ from \cite[Section~2]{BGW02}). For fixed dimension $d \ge 4$, the superexponential bounds $n^{d n (1 + o(1))}$ of Goodman and Pollack \cite{GP86} and Alon \cite{Alo86} for all labelled $d$-polytopes and the lower bounds of Padrol \cite{Pad13} for neighbourly (hence simplicial) $d$-polytopes agree only to leading order in $\ln c(n, d)$, leaving $\lim_{n \to \infty} c_s(n, d) / c(n, d)$ open for every fixed $d \ge 4$. Likewise, for higher fixed corank $n = d + k$ with $k \ge 4$ (where Gale diagrams live in $\mathbb{R}^{k - 1}$ with $k - 1 \ge 3$) and for superlinear growths $n = g(d)$ with $n - d \to \infty$, the limiting behavior of $c_s(n, d) / c(n, d)$ remains open.
+
+\section{Affine Gale Duality, Simpliciality, and Pyramid Decomposition}\label{sec:2}
+
+
+\subsection{Supporting-hyperplane definitions and facet cardinality}\label{subsec:2.1}
+
+
+A configuration $x : [n] \to \mathbb{R}^d$ realizes a \emph{full-dimensional labelled convex $d$-polytope} if $\mathrm{aff}(\{x_0, \dots, x_{n - 1}\}) = \mathbb{R}^d$, the map $i \mapsto x_i$ is injective, and $x_i \notin \mathrm{conv}(\{x_j : j \ne i\})$ for every $i \in [n]$. A subset $F \subseteq [n]$ is a \emph{face} of $x$ if there exist a linear functional $\varphi : \mathbb{R}^d \to \mathbb{R}$ and a scalar $\alpha \in \mathbb{R}$ such that $\varphi(x_i) \le \alpha$ for all $i \in [n]$ and $F = \{i \in [n] : \varphi(x_i) = \alpha\}$ (taking $\varphi = 0$ yields both $F = \emptyset$ and $F = [n]$). The \emph{labelled combinatorial type} of $x$ is $\mathcal{L}(x) = \{F \subseteq [n] : F \text{ is a face of } x\}$. A \emph{facet} of $x$ is an inclusion-maximal proper face $F \subsetneq [n]$. Let $\mathcal{T}(n, d)$ be the set of all $\mathcal{L}(x)$ over labelled $d$-polytope realizations $x : [n] \to \mathbb{R}^d$, let $\mathcal{T}_s(n, d) \subseteq \mathcal{T}(n, d)$ be the subset arising from simplicial realizations, and set $c(n, d) = |\mathcal{T}(n, d)|$ and $c_s(n, d) = |\mathcal{T}_s(n, d)|$ (both bounded by $2^{2^n}$, hence finite).
+
+\begin{proposition}[{Facet-cardinality criterion for simpliciality}]\label{pro:2.1}
+
+Let $x : [n] \to \mathbb{R}^d$ realize a full-dimensional labelled $d$-polytope. Every facet $F$ of $x$ satisfies $|F| \ge d$, with $|F| = d$ if and only if $\{x_i : i \in F\}$ is affinely independent. Consequently, $x$ is simplicial if and only if every facet $F$ of $x$ satisfies $|F| = d$, and simpliciality depends only on $\mathcal{L}(x)$.
+\end{proposition}
+
+\begin{proof}
+Let $F \subsetneq [n]$ be a facet, exposed by $(\varphi, \alpha)$ with $\varphi \ne 0$ (since $\emptyset \subsetneq F \subsetneq [n]$ whenever $d \ge 1$; for $d = 0$, $n = 1$ and $F = \emptyset$ has $|F| = 0 = d$ and is vacuously affinely independent). Put $W = \mathrm{aff}(\{x_i : i \in F\}) \subseteq H = \{y \in \mathbb{R}^d : \varphi(y) = \alpha\}$. We claim that $W = H$. If not, since $\dim H = d - 1$, there exists a nonzero linear functional $\psi : \mathbb{R}^d \to \mathbb{R}$ that takes a constant value $\beta$ on $W$ and is not proportional to $\varphi$. Because $\mathrm{aff}(\{x_i : i \in [n]\}) = \mathbb{R}^d$ and $F \subsetneq [n]$, the set $[n] \setminus F$ contains some $j$ with $\psi(x_j) \ne \beta$; replacing $(\psi, \beta)$ by $(-\psi, -\beta)$ if needed, we may assume $M = \max_{j \notin F} (\psi(x_j) - \beta) / (\alpha - \varphi(x_j)) > 0$, where $\alpha - \varphi(x_j) > 0$ for all $j \notin F$. Setting $\tilde{\varphi} = M \varphi + \psi$ and $\tilde{\alpha} = M \alpha + \beta$, we have $\tilde{\varphi}(x_i) = \tilde{\alpha}$ for all $i \in F$, $\tilde{\varphi}(x_j) \le \tilde{\alpha}$ for all $j \notin F$, and equality $\tilde{\varphi}(x_{j_0}) = \tilde{\alpha}$ for any maximizer $j_0 \notin F$. Since $\mathrm{aff}(\{x_i\}) = \mathbb{R}^d$ and $\tilde{\varphi}$ is not constant on $\mathbb{R}^d$ (if $M \varphi + \psi = 0$ then $\psi$ would be proportional to $\varphi$), the resulting face $G = \{i : \tilde{\varphi}(x_i) = \tilde{\alpha}\}$ satisfies $F \subsetneq G \subsetneq [n]$, contradicting maximality of $F$. Thus $W = H$ has affine dimension $d - 1$, so $|F| \ge d$, with $|F| = d$ if and only if the spanning family $i \mapsto x_i$ ($i \in F$) is affinely independent.
+
+If $x$ is simplicial, every facet is a proper face and hence has $|F| = d$. Conversely, if every facet has $|F| = d$, then every proper face $E \subsetneq [n]$ is contained in some facet $F$ (by finiteness of $2^{[n]}$), so $\{x_i : i \in E\}$ is a subfamily of the affinely independent family $\{x_i : i \in F\}$ and is therefore affinely independent. Finally, facets are determined purely by inclusion within $\mathcal{L}(x)$ and their cardinalities depend only on $\mathcal{L}(x)$, so simpliciality is an invariant of $\mathcal{L}(x)$.
+\end{proof}
+
+\subsection{Affine Gale duality in arbitrary corank}\label{subsec:2.2}
+
+
+Fix integers $d \ge 0$, $k \ge 0$, and $n = d + 1 + k$. For a configuration $g : [n] \to \mathbb{R}^k$, call a nonempty subset $C \subseteq [n]$ \emph{positively dependent} (for $g$) if there exist strictly positive weights $\lambda_i > 0$ ($i \in C$) with $\sum_{i \in C} \lambda_i g_i = 0$. Call $g : [n] \to \mathbb{R}^k$ a \emph{valid Gale configuration} if:
+\begin{enumerate}
+\item $\sum_{i \in [n]} g_i = 0$;
+\item $\mathrm{span}_{\mathbb{R}}(\{g_i : i \in [n]\}) = \mathbb{R}^k$;
+\item for every $i \in [n]$, there exist strictly positive weights $\lambda_j > 0$ ($j \in [n] \setminus \{i\}$) with $\sum_{j \ne i} \lambda_j g_j = 0$ (so $[n] \setminus \{i\}$ is positively dependent whenever $n \ge 2$, and for $k \ge 1$ every open half-space $\{w \in \mathbb{R}^k : \langle u, w \rangle > 0\}$ determined by a nonzero vector $u \in \mathbb{R}^k$ contains at least two indices $j$ with $\langle u, g_j \rangle > 0$).
+\end{enumerate}
+
+Define the \emph{Gale face lattice} of $g$ by
+\begin{equation}\label{eq:21}
+\mathcal{L}^{\mathrm{Gale}}(g) = \{[n]\} \cup \{F \subsetneq [n] : [n] \setminus F \text{ is positively dependent for } g\}.
+\end{equation}
+
+\begin{proposition}[{Affine Gale duality and realization}]\label{pro:2.2}
+
+Let $n = d + 1 + k$ with $d, k \ge 0$.
+\begin{enumerate}
+\item For every full-dimensional labelled $d$-polytope realization $x : [n] \to \mathbb{R}^d$, the affine dependence space $D(x) = \{w \in \mathbb{R}^n : \sum_{i = 0}^{n - 1} w_i x_i = 0 \text{ and } \sum_{i = 0}^{n - 1} w_i = 0\}$ has dimension $k$. Choosing any basis $b^{(0)}, \dots, b^{(k - 1)}$ of $D(x)$ and setting $g_i = (b^{(0)}_i, \dots, b^{(k - 1)}_i) \in \mathbb{R}^k$ produces a valid Gale configuration with $\mathcal{L}(x) = \mathcal{L}^{\mathrm{Gale}}(g)$.
+\item Conversely, every valid Gale configuration $g : [n] \to \mathbb{R}^k$ satisfies $\mathcal{L}^{\mathrm{Gale}}(g) = \mathcal{L}(x)$ for some full-dimensional labelled $d$-polytope realization $x : [n] \to \mathbb{R}^d$.
+\item A valid Gale configuration $g$ realizes a simplicial polytope if and only if every inclusion-minimal nonempty positively dependent subset $C \subseteq [n]$ has cardinality exactly $k + 1$ (in particular, $g_i \ne 0$ for all $i \in [n]$ when $k \ge 1$, and no $k$ or fewer vectors $g_i$ are positively dependent). Moreover, $i \in \mathrm{ap}(\mathcal{L}^{\mathrm{Gale}}(g))$ if and only if $g_i = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Consider the linear map $A : \mathbb{R}^n \to \mathbb{R}^{d + 1}$ given by $(A w)_t = \sum_{i = 0}^{n - 1} w_i (x_i)_t$ for $0 \le t < d$ and $(A w)_d = \sum_{i = 0}^{n - 1} w_i$. Because $\mathrm{aff}(\{x_i\}) = \mathbb{R}^d$, one may choose an affinely independent $(d + 1)$-subset of $\{x_i\}$, so $A$ is surjective and $\dim D(x) = \dim \ker A = n - (d + 1) = k$. With $g_i = (b^{(0)}_i, \dots, b^{(k - 1)}_i)$ built from a basis $(b^{(0)}, \dots, b^{(k - 1)})$ of $D(x)$, linear independence of the basis vectors yields $\mathrm{span}(\{g_i\}) = \mathbb{R}^k$, and $\sum_i b^{(t)}_i = 0$ yields $\sum_i g_i = 0$. Moreover, a vector $v \in \mathbb{R}^n$ satisfies $\sum_{i = 0}^{n - 1} v_i g_i = 0$ if and only if $v \in D(x)^\perp = (\ker A)^\perp = \mathrm{im}(A^{\mathsf{T}})$, that is, $v_i = \alpha - \varphi(x_i)$ for some linear functional $\varphi : \mathbb{R}^d \to \mathbb{R}$ and scalar $\alpha \in \mathbb{R}$. Let $F \subsetneq [n]$ and $C = [n] \setminus F \ne \emptyset$. If $F \in \mathcal{L}(x)$ is exposed by $(\varphi, \alpha)$, then $v_i = \alpha - \varphi(x_i)$ satisfies $v \in \mathrm{im}(A^{\mathsf{T}}) = D(x)^\perp$, $v_i = 0$ for $i \in F$, and $v_i > 0$ for $i \in C$, so $\sum_{i \in C} v_i g_i = \sum_{i = 0}^{n - 1} v_i g_i = 0$ and $C$ is positively dependent for $g$. Conversely, if $\sum_{i \in C} \lambda_i g_i = 0$ with $\lambda_i > 0$ for all $i \in C$, extending $\lambda$ by $\lambda_i = 0$ for $i \in F$ gives $\lambda \in D(x)^\perp = \mathrm{im}(A^{\mathsf{T}})$, hence $\lambda_i = \alpha - \varphi(x_i)$ for some $(\varphi, \alpha)$; then $\varphi(x_i) = \alpha$ for $i \in F$ and $\varphi(x_i) < \alpha$ for $i \in C$, so $\varphi(y) \le \alpha$ for all $y \in \mathrm{conv}(\{x_j\})$ and $F \in \mathcal{L}(x)$. Thus $\mathcal{L}(x) = \mathcal{L}^{\mathrm{Gale}}(g)$. In particular, for each $i \in [n]$, strict hyperplane separation of the extreme point $x_i$ from the compact convex set $\mathrm{conv}(\{x_j : j \ne i\})$ shows that $\{i\} \in \mathcal{L}(x)$ whenever $n \ge 2$ (so $[n] \setminus \{i\}$ is positively dependent for $g$, while for $n = 1$ we have $d = k = 0$ and the empty sum in $\mathbb{R}^0$ vanishes trivially), confirming that $g$ is valid.
+
+(2) Given a valid $g : [n] \to \mathbb{R}^k$, the subspace $G = \{(\langle u, g_i \rangle)_{i \in [n]} : u \in \mathbb{R}^k\} \subseteq \mathbf{1}^\perp \subseteq \mathbb{R}^n$ has dimension $k$ (as $\mathrm{span}(\{g_i\}) = \mathbb{R}^k$), so its orthogonal complement in $\mathbf{1}^\perp$ has dimension $n - 1 - k = d$. Choosing a basis $r^{(0)}, \dots, r^{(d - 1)}$ of $G^\perp \cap \mathbf{1}^\perp$ and setting $x_i = (r^{(0)}_i, \dots, r^{(d - 1)}_i) \in \mathbb{R}^d$, the rows $r^{(0)}, \dots, r^{(d - 1)}, \mathbf{1}$ are linearly independent and orthogonal to $G$, so $D(x) = G$ and $\mathrm{aff}(\{x_i\}) = \mathbb{R}^d$. For each $i$, if $x_i = \sum_{j \ne i} \mu_j x_j$ with $\mu_j \ge 0$ and $\sum_{j \ne i} \mu_j = 1$ (which also covers $x_i = x_{j_0}$), the vector $z$ with $z_i = -1$ and $z_j = \mu_j$ ($j \ne i$) lies in $D(x) = G$, giving $u \in \mathbb{R}^k$ with $\langle u, g_i \rangle = -1$ and $\langle u, g_j \rangle \ge 0$ for $j \ne i$; taking inner product with a strictly positive relation $\sum_{j \ne i} \lambda_j g_j = 0$ yields $0 = \sum_{j \ne i} \lambda_j \langle u, g_j \rangle$, forcing $\langle u, g_j \rangle = 0$ for all $j \ne i$ and hence $\langle u, g_i \rangle = -\sum_{j \ne i} \langle u, g_j \rangle = 0$, contradiction. Thus $x$ realizes a full-dimensional labelled $d$-polytope and $\mathcal{L}(x) = \mathcal{L}^{\mathrm{Gale}}(g)$ by (1).
+
+(3) Under \eqref{eq:21}, $F \subsetneq [n]$ is a facet if and only if $C = [n] \setminus F$ is an inclusion-minimal nonempty positively dependent set, and $|F| = d = n - (k + 1)$ if and only if $|C| = k + 1$, so Proposition 2.1 gives the simpliciality criterion (by Carath\'eodory's theorem, every minimal positively dependent set has $|C| \le k + 1$). Finally, $i \in \mathrm{ap}(\mathcal{L}^{\mathrm{Gale}}(g))$ if and only if $[n] \setminus \{i\} \in \mathcal{L}^{\mathrm{Gale}}(g)$ if and only if $\{i\}$ is positively dependent if and only if $g_i = 0$.
+\end{proof}
+
+\subsection{Pyramid apex decomposition}\label{subsec:2.3}
+
+
+\begin{proposition}[{Binomial decomposition by pyramid-apex count}]\label{pro:2.3}
+
+For all $n, d \ge 0$, every $x : [n] \to \mathbb{R}^d$, and every $i \in [n]$, $i$ is a pyramid apex of $x$ if and only if $i \in \mathrm{ap}(\mathcal{L}(x))$, and $x$ is apex-free if and only if $\mathrm{ap}(\mathcal{L}(x)) = \emptyset$. Furthermore, for every $0 \le z \le d$, $c^{(z)}(n, d) = \binom{n}{z} c_0(n - z, d - z)$, and $c(n, d) = \sum_{z = 0}^{n} c^{(z)}(n, d)$.
+\end{proposition}
+
+\begin{proof}
+The first two equivalences are immediate from the definitions, and partitioning $\mathcal{T}(n, d)$ by $|\mathrm{ap}(\mathcal{L})| \in \{0, 1, \dots, n\}$ yields $c(n, d) = \sum_{z = 0}^{n} c^{(z)}(n, d)$. Fix $0 \le z \le d$. If $n \le d$, then both $\mathcal{T}(n, d)$ and $\mathcal{T}(n - z, d - z)$ are empty and both sides vanish. Assume $n = d + 1 + k$ with $k \ge 0$, so $n - z = (d - z) + 1 + k$. Partition $\{\mathcal{L} \in \mathcal{T}(n, d) : |\mathrm{ap}(\mathcal{L})| = z\}$ according to the $z$-element subset $Z = \mathrm{ap}(\mathcal{L}) \in \binom{[n]}{z}$. For each fixed $Z$ with $|Z| = z$, let $\iota_Z : [n - z] \to [n] \setminus Z$ be the unique order-preserving bijection. Given an apex-free valid Gale configuration $\bar{g} : [n - z] \to \mathbb{R}^k$ (so $\bar{g}_a \ne 0$ for all $a$), extending $\bar{g}$ by zeros on $Z$ (setting $g_{\iota_Z(a)} = \bar{g}_a$ and $g_i = 0$ for $i \in Z$) yields a valid Gale configuration $g : [n] \to \mathbb{R}^k$ with $\mathrm{ap}(\mathcal{L}^{\mathrm{Gale}}(g)) = Z$; conversely, restricting any valid Gale configuration $g$ with $\{i : g_i = 0\} = Z$ along $\iota_Z$ yields an apex-free valid Gale configuration $\bar{g} : [n - z] \to \mathbb{R}^k$. Moreover, because $g_i = 0$ for all $i \in Z$ (so elements of $C \cap Z$ contribute $0$ with arbitrary positive weights), a nonempty set $C \subseteq [n]$ is positively dependent for $g$ if and only if either $C \subseteq Z$ or $\iota_Z^{-1}(C \setminus Z)$ is positively dependent for $\bar{g}$. Equivalently, $\mathcal{L}^{\mathrm{Gale}}(g) = \{[n]\} \cup \{F \subsetneq [n] : [n] \setminus Z \subseteq F \text{ or } \iota_Z^{-1}(F \setminus Z) \in \mathcal{L}^{\mathrm{Gale}}(\bar{g}) \setminus \{[n - z]\}\}$, which recovers $\mathcal{L}^{\mathrm{Gale}}(\bar{g})$ via $\bar{F} \in \mathcal{L}^{\mathrm{Gale}}(\bar{g}) \iff \iota_Z(\bar{F}) \cup Z \in \mathcal{L}^{\mathrm{Gale}}(g)$ for all $\bar{F} \subseteq [n - z]$. This gives a bijection between $\{\mathcal{L} \in \mathcal{T}(n, d) : \mathrm{ap}(\mathcal{L}) = Z\}$ and $\{\bar{\mathcal{L}} \in \mathcal{T}(n - z, d - z) : \mathrm{ap}(\bar{\mathcal{L}}) = \emptyset\}$ for each of the $\binom{n}{z}$ subsets $Z$, proving $c^{(z)}(n, d) = \binom{n}{z} c_0(n - z, d - z)$.
+\end{proof}
+
+\section{Corank One, Fixed Dimension Two, and Corank Two}\label{sec:3}
+
+
+\subsection{Corank one and fixed dimension two}\label{subsec:3.1}
+
+
+\begin{proof}[Proof of Theorem 1.1(1) and (2)]
+Equation~\eqref{eq:1} is Proposition 2.3.
+
+For (1), take $n = d + 1$ ($k = 0$). There is a unique map $g : [d + 1] \to \mathbb{R}^0$, namely $g_i = 0$, which is a valid Gale configuration and yields $\mathcal{L}^{\mathrm{Gale}}(g) = 2^{[d + 1]}$. Every facet $[d + 1] \setminus \{i\}$ has cardinality $d$, so by Propositions 2.1 and 2.2 both $\mathcal{T}(d + 1, d)$ and $\mathcal{T}_s(d + 1, d)$ equal $\{2^{[d + 1]}\}$. Hence $c_s(d + 1, d) = c(d + 1, d) = 1$ for all $d \ge 0$, and the ratio is identically $1$.
+
+For (2), let $n \ge 3$ and $d = 2$. Every facet $F$ of a full-dimensional labelled $2$-polytope $x : [n] \to \mathbb{R}^2$ has $|F| = 2$: by Proposition 2.1, $|F| \ge 2$ and $\mathrm{aff}(\{x_i : i \in F\})$ is a line $\ell$; if $|F| \ge 3$, ordering three distinct vertices of $F$ along $\ell$ puts the middle vertex in the convex hull of the other two, contradicting vertex-extremality. Therefore Proposition 2.1 implies $c_s(n, 2) = c(n, 2)$. Next, each vertex $i \in [n]$ lies in exactly two facets (edges): translating $x_i$ to $0$, all vectors $x_j - x_i$ ($j \ne i$) are nonzero and lie in an open half-plane (by strict separation of $x_i$ from $\mathrm{conv}(\{x_j : j \ne i\})$) while spanning $\mathbb{R}^2$, so the pointed cone they generate has two distinct extreme rays, each containing a unique vertex $x_j$ (no intermediate vertex can lie on either ray by extremality) and forming the two unique edges through $i$. Furthermore, the resulting $2$-regular edge graph on $[n]$ is a single $n$-cycle: walking around a connected component $K$ of length $m \ge 3$ puts the remaining vertices (if any) on the strict interior side of every consecutive edge of $K$, implying $\mathrm{conv}(\{x_j : j \in [n]\}) = \mathrm{conv}(\{x_j : j \in K\})$ and contradicting extremality of any $j \notin K$. Thus $\mathcal{L}(x) = \{\emptyset, [n]\} \cup \{\{i\} : i \in [n]\} \cup \{\{\sigma(t), \sigma(t + 1)\} : t \in \mathbb{Z}_n\}$ for a bijection $\sigma : \mathbb{Z}_n \to [n]$. Conversely, placing $\sigma(t)$ at $(\cos(2\pi t / n), \sin(2\pi t / n))$ realizes this exact face lattice for every bijection $\sigma : \mathbb{Z}_n \to [n]$, because $\cos(2\pi (t - t_0) / n)$ and $\cos(2\pi (t - t_0 - 1 / 2) / n)$ expose the singletons $\{\sigma(t_0)\}$ and consecutive pairs $\{\sigma(t_0), \sigma(t_0 + 1)\}$, and any proper face has size at most $2$ and cannot be a non-adjacent pair (whose midpoint is strictly dominated on at least one side of the chord). Finally, two bijections $\sigma_1, \sigma_2 : \mathbb{Z}_n \to [n]$ yield the same edge set if and only if $\sigma_1^{-1} \circ \sigma_2$ is a graph automorphism of the $n$-cycle $C_n$ ($n \ge 3$), that is, $\sigma_2(t) = \sigma_1(s \pm t)$ for a unique $(s, \varepsilon) \in \mathbb{Z}_n \times \{\pm 1\}$ (since $n \ge 3$, $s + 1 \ne s - 1$ in $\mathbb{Z}_n$). Quotienting the $n!$ bijections by these free $D_n$-orbits of size $2n$ gives $c_s(n, 2) = c(n, 2) = n! / (2n) = (n - 1)! / 2$.
+\end{proof}
+
+\subsection{Corank two: exact counts and exponential asymptotic}\label{subsec:3.2}
+
+
+\begin{proof}[Proof of Theorem 1.1(3)]
+Fix $d \ge 2$ and consider first an apex-free valid Gale configuration $g : [m] \to \mathbb{R}^1$ ($k = 1$, $m \ge 4$). Since $g_i \ne 0$ for all $i$, partition $[m] = P \sqcup N$ into $P = \{i : g_i > 0\}$ and $N = \{i : g_i < 0\}$. The open-half-space condition requires $|P| \ge 2$ and $|N| \ge 2$, and a nonempty subset $C \subseteq [m]$ is positively dependent if and only if $C \cap P \ne \emptyset$ and $C \cap N \ne \emptyset$ (given $C \cap P \ne \emptyset$ and $C \cap N \ne \emptyset$, assigning weights $\lambda_i = (|C \cap P|\, g_i)^{-1} > 0$ for $i \in C \cap P$ and $\lambda_j = (|C \cap N|\, (-g_j))^{-1} > 0$ for $j \in C \cap N$ yields $\sum_{i \in C} \lambda_i g_i = 1 - 1 = 0$). Conversely, for any $P \subseteq [m]$ with $2 \le |P| \le m - 2$, setting $g_i = 1 / |P|$ for $i \in P$ and $g_j = -1 / |N|$ for $j \in N = [m] \setminus P$ gives an apex-free valid Gale configuration realizing $\mathcal{L}_P = \{[m]\} \cup \{F : [m] \setminus F \text{ meets both } P \text{ and } N\}$. Every minimal positively dependent set has the form $\{p, q\}$ with $p \in P$, $q \in N$, hence cardinality $2 = k + 1$, so every apex-free $(m - 2)$-polytope on $[m]$ is automatically simplicial; on the other hand, no polytope with a positive number of apices in corank $k = 1$ is simplicial (if $g_{i_0} = 0$, then $\{i_0\}$ is minimal positively dependent of size $1 < 2$). Finally, $\mathcal{L}_{P_1} = \mathcal{L}_{P_2}$ if and only if $\{P_1, [m] \setminus P_1\} = \{P_2, [m] \setminus P_2\}$ (since the unordered bipartition is recovered from the cofaces of size $2$). The number of subsets $P \subseteq [m]$ with $2 \le |P| \le m - 2$ is $2^m - 2 - 2m$, and pairing $P$ with $[m] \setminus P$ yields
+\begin{equation}\label{eq:22}
+c_0(m, m - 2) = c_s(m, m - 2) = 2^{m - 1} - m - 1 \qquad (m \ge 4).
+\end{equation}
+
+Setting $m = d + 2$ ($d \ge 2$) gives $c_s(d + 2, d) = 2^{d + 1} - d - 3$.
+
+For $c(d + 2, d)$, let $n = d + 2 \ge 4$. Note that for $m \in \{1, 2, 3\}$, no apex-free valid Gale configuration $g : [m] \to \mathbb{R}^1$ exists (since $|P| + |N| \ge 4$), so $c_0(n - z, d - z) = 0$ for $d - 1 \le z \le d$, and also $c^{(z)}(n, d) = 0$ for $z \in \{d + 1, d + 2\}$ (a valid $g : [n] \to \mathbb{R}^1$ must satisfy $\mathrm{span}(\{g_i\}) = \mathbb{R}^1$ and $\sum_i g_i = 0$, requiring at least four nonzero vectors). Hence Proposition 2.3 and \eqref{eq:22} give
+\begin{equation}\label{eq:23}
+\begin{aligned}
+2\, c(n, n - 2) &= \sum_{z = 0}^{n - 4} \binom{n}{z} \bigl(2^{n - z} - 2(n - z) - 2\bigr) = \sum_{m = 4}^{n} \binom{n}{m} (2^m - 2m - 2) \\
+&= \sum_{m = 0}^{n} \binom{n}{m} (2^m - 2m - 2) - \sum_{m = 0}^{3} \binom{n}{m} (2^m - 2m - 2).
+\end{aligned}
+\end{equation}
+
+Using $\sum_{m = 0}^{n} \binom{n}{m} 2^m = 3^n$, $\sum_{m = 0}^{n} m \binom{n}{m} = n 2^{n - 1}$, $\sum_{m = 0}^{n} \binom{n}{m} = 2^n$, and the values $2^m - 2m - 2 = -1, -2, -2, 0$ for $m = 0, 1, 2, 3$, equation \eqref{eq:23} simplifies to $2 c(n, n - 2) = 3^n - (n + 2) 2^n + 1 + 2n + n(n - 1) = 3^n - (n + 2) 2^n + n(n + 1) + 1$. Substituting $n = d + 2$ yields \eqref{eq:2}. Dividing numerator and denominator of $c_s(d + 2, d) / c(d + 2, d)$ by $3^{d + 2}$ then gives
+\[
+\frac{c_s(d + 2, d) / c(d + 2, d)}{(4 / 9)(2 / 3)^d} = \frac{1 - (d + 3) 2^{-(d + 1)}}{1 - (d + 4)(2 / 3)^{d + 2} + \bigl((d + 2)(d + 3) + 1\bigr) 3^{-(d + 2)}} \longrightarrow 1
+\]
+
+as $d \to \infty$, and since $(2 / 3)^d \to 0$, $\lim_{d \to \infty} c_s(d + 2, d) / c(d + 2, d) = 0$.
+\end{proof}
+
+\section{Contracted Two-Dimensional Standard Gale Diagrams}\label{sec:4}
+
+
+We now turn to corank $k = 2$, so $n = d + 3$ with $d \ge 2$ ($n \ge 5$) and Gale configurations lie in $\mathbb{R}^2$.
+
+\subsection{Standard Gale diagrams, realization, and ray contraction}\label{subsec:4.1}
+
+
+\begin{definition}[{Contracted standard Gale diagram}]\label{def:4.1}
+
+For $m \ge 5$ and $r \ge 2$, a map $B : \mathbb{Z}_{2r} \to 2^{[m]}$ is a \emph{contracted two-dimensional standard Gale diagram} with $r$ diameters if:
+\begin{enumerate}
+\item \emph{(Partition.)} The sets $B(j)$ ($j \in \mathbb{Z}_{2r}$) are pairwise disjoint and $\bigcup_{j \in \mathbb{Z}_{2r}} B(j) = [m]$.
+\item \emph{(Diameter occupancy.)} For every $j \in \mathbb{Z}_{2r}$, $B(j) \ne \emptyset$ or $B(j + r) \ne \emptyset$.
+\item \emph{(Adjacency / contraction.)} For every $j \in \mathbb{Z}_{2r}$, $B(j) \ne \emptyset$ or $B(j + 1) \ne \emptyset$ (no two cyclically consecutive rays are both empty).
+\item \emph{(Open-semicircle multiplicity.)} For every $j \in \mathbb{Z}_{2r}$, $\sum_{t = 1}^{r - 1} |B(j + t)| \ge 2$.
+\end{enumerate}
+\end{definition}
+
+Call $B$ \emph{simplicial} if in addition $B(j) = \emptyset$ or $B(j + r) = \emptyset$ for every $j \in \mathbb{Z}_{2r}$. Two diagrams $B_1, B_2 : \mathbb{Z}_{2r} \to 2^{[m]}$ are \emph{dihedrally equivalent} if there exist $s \in \mathbb{Z}_{2r}$ and $\varepsilon \in \{\pm 1\}$ such that $B_2(j) = B_1(s + \varepsilon j)$ for all $j \in \mathbb{Z}_{2r}$. Let $G(m, r)$ be the number of contracted standard Gale diagrams on $[m]$ with $r$ diameters.
+
+For any map $B : \mathbb{Z}_{2r} \to 2^{[m]}$ ($r \ge 2$) and subset $C \subseteq [m]$, say that $C$ is \emph{standard-positive} for $B$ if $C \ne \emptyset$ and, for every $j \in \mathbb{Z}_{2r}$, whenever $\bigcup_{t = 1}^{r - 1} (C \cap B(j + t)) \ne \emptyset$, one also has $\bigcup_{t = 1}^{r - 1} (C \cap B(j + r + t)) \ne \emptyset$. Define the \emph{standard Gale lattice} $\mathcal{L}^{\mathrm{std}}(r, B) = \{[m]\} \cup \{F \subsetneq [m] : [m] \setminus F \text{ is standard-positive for } B\}$.
+
+Consider the $2r$ unit vectors $v^{(r)}_j = (\cos(\pi j / r), \sin(\pi j / r)) \in \mathbb{R}^2$ ($j \in \mathbb{Z}_{2r}$). Note that $v^{(r)}_{j + r} = -v^{(r)}_j$ and that the cross product $\det(v^{(r)}_j, v^{(r)}_{j + t}) = \sin(\pi t / r)$ is strictly positive for $1 \le t \le r - 1$, zero for $t \in \{0, r\}$, and strictly negative for $r + 1 \le t \le 2r - 1$.
+
+\begin{lemma}[{Standard realization}]\label{lem:4.2}
+
+For every $m \ge 5$, $r \ge 2$, and contracted standard Gale diagram $B : \mathbb{Z}_{2r} \to 2^{[m]}$, there exists an apex-free valid Gale configuration $g : [m] \to \mathbb{R}^2$ such that $\mathcal{L}^{\mathrm{Gale}}(g) = \mathcal{L}^{\mathrm{std}}(r, B)$, and $g$ is simplicial if and only if $B$ is simplicial.
+\end{lemma}
+
+\begin{proof}
+First observe that if $g : [m] \to \mathbb{R}^2$ assigns to each $a \in B(j)$ a positive scalar multiple $c_a v^{(r)}_j$ ($c_a > 0$), then a nonempty subset $C \subseteq [m]$ is positively dependent for $g$ if and only if $C$ is standard-positive for $B$. Indeed, if $\sum_{a \in C} \lambda_a g_a = 0$ with $\lambda_a > 0$ and some $a_0 \in C \cap B(j + t_0)$ with $1 \le t_0 \le r - 1$, taking the determinant with $v^{(r)}_j$ gives $0 = \sum_{a \in C} \lambda_a c_a \det(v^{(r)}_j, v^{(r)}_{j(a)})$, which forces some $a_1 \in C$ to have $\det(v^{(r)}_j, v^{(r)}_{j(a_1)}) < 0$, so $a_1 \in C \cap B(j + r + t_1)$ for some $1 \le t_1 \le r - 1$. Conversely, let $C \ne \emptyset$ be standard-positive. If $C$ contains an antipodal pair $a \in B(j)$, $b \in B(j + r)$, then $0$ is a positive combination of $g_a$ and $g_b$; if not, let $j$ be the ray of some $a \in C$, pick the smallest $1 \le t_1 \le r - 1$ with $C \cap B(j + t_1) \ne \emptyset$ (some $t_1$ exists: since $r \ge 2$, $C$ cannot be contained in $B(j)$ alone because picking $j' = j - 1$ puts $j = j' + 1$ in the open semicircle of $j'$, forcing $C$ to meet $\{j' + r + 1, \dots, j' + 2r - 1\} = \{j + r, \dots, j + 2r - 2\}$, and hence by the same condition at $j$ also $\{j + 1, \dots, j + r - 1\}$), and then apply standard-positivity at $j + t_1$ to find $b \in C \cap B(j + t_1)$, $c \in C \cap B(j + t_2)$ with $1 \le t_1 < r < t_2 \le t_1 + r - 1 \le 2r - 1$. Now $v^{(r)}_j, v^{(r)}_{j + t_1}, v^{(r)}_{j + t_2}$ have pairwise positive cyclic determinants $\sin(\pi t_1 / r), \sin(\pi (t_2 - t_1) / r), \sin(\pi (2r - t_2) / r) > 0$, so $0$ is a strictly positive combination of $\{g_a, g_b, g_c\}$. Repeating or averaging positive-support relations over all $x \in C$ (for each $x \in C$, applying the same argument starting from the ray of $x$ gives a strictly positive relation supported in $C$ containing $x$, and summing over $x \in C$) shows that $C$ is positively dependent.
+
+In particular, $[m]$ itself is standard-positive (since $\sum_{t = 1}^{r - 1} |B(j + t)| \ge 2 > 0$ for every $j$), so assigning $g^0_a = v^{(r)}_{j(a)}$ gives strictly positive scalars $\lambda_a > 0$ with $\sum_{a \in [m]} \lambda_a v^{(r)}_{j(a)} = 0$. Define $g_a = \lambda_a v^{(r)}_{j(a)}$. Then $\sum_{a \in [m]} g_a = 0$, $g_a \ne 0$ for all $a$, $\mathrm{span}(\{g_a\}) = \mathbb{R}^2$ (as at least two non-opposite diameters are occupied by Condition 4), and for every $i \in [m]$ and $j \in \mathbb{Z}_{2r}$ we have $\sum_{t = 1}^{r - 1} |([m] \setminus \{i\}) \cap B(j + t)| \ge 2 - 1 = 1$, so $[m] \setminus \{i\}$ is standard-positive and hence positively dependent. Thus $g$ is an apex-free valid Gale configuration with $\mathcal{L}^{\mathrm{Gale}}(g) = \mathcal{L}^{\mathrm{std}}(r, B)$. Finally, $B$ has an antipodal pair $a \in B(j)$, $b \in B(j + r)$ if and only if $\{a, b\}$ is positively dependent of cardinality $2 < 3 = k + 1$; since $g_a \ne 0$, there are no singleton positively dependent sets, so Proposition 2.2(3) shows that $g$ is simplicial if and only if $B$ is simplicial.
+\end{proof}
+
+\begin{lemma}[{Extraction and contraction to a standard Gale diagram}]\label{lem:4.3}
+
+For every $m \ge 5$ and every apex-free valid Gale configuration $g : [m] \to \mathbb{R}^2$, there exist $r \ge 2$ and a contracted standard Gale diagram $B : \mathbb{Z}_{2r} \to 2^{[m]}$ such that $\mathcal{L}^{\mathrm{Gale}}(g) = \mathcal{L}^{\mathrm{std}}(r, B)$.
+\end{lemma}
+
+\begin{proof}
+Normalize each nonzero vector $g_a$ to $u_a = g_a / \|g_a\| \in S^1$, and form the set of diameters $\mathcal{D} = \{\{u_a, -u_a\} : a \in [m]\}$. Since $\mathrm{span}(\{g_a\}) = \mathbb{R}^2$, we have $r_0 = |\mathcal{D}| \ge 2$. Pick an open semicircle of $S^1$ whose boundary misses all $\pm u_a$ and order the $r_0$ unique representatives of $\mathcal{D}$ in that semicircle by strictly increasing angle $0 < \theta_0 < \theta_1 < \dots < \theta_{r_0 - 1} < \pi$; set $w_j = (\cos \theta_j, \sin \theta_j)$ and $w_{j + r_0} = -w_j$ for $0 \le j < r_0$, and define $B_0(j) = \{a \in [m] : u_a = w_j\}$ for $j \in \mathbb{Z}_{2 r_0}$. Then $B_0$ satisfies Conditions 1, 2, and 4 of Definition 4.1 (Condition 4 is the open-half-space condition along the line through $w_j$), and the exact same cyclic-determinant calculation as in Lemma 4.2 shows $\mathcal{L}^{\mathrm{Gale}}(g) = \mathcal{L}^{\mathrm{std}}(r_0, B_0)$.
+
+If $B_0$ already satisfies Condition 3, take $(r, B) = (r_0, B_0)$. Otherwise we apply induction downward on $r_0$. Suppose $B_0(j_0) = B_0(j_0 + 1) = \emptyset$ for some $j_0 \in \mathbb{Z}_{2 r_0}$. We cannot have $r_0 \in \{2, 3\}$: if $r_0 = 2$, Condition 4 requires $|B_0(j_0 + 1)| \ge 2$; if $r_0 = 3$, Condition 2 forces $B_0(j_0 + 3) \ne \emptyset$ and $B_0(j_0 + 4) \ne \emptyset$, while Condition 4 at $j_0 - 1 = j_0 + 5$ gives $|B_0(j_0)| + |B_0(j_0 + 1)| = 0 < 2$, contradiction. Hence $r_0 \ge 4$, and we may set $r' = r_0 - 1 \ge 3$. Shifting indices to $B^*(j) = B_0(j_0 + j)$, we have $B^*(0) = B^*(1) = \emptyset$, while $B^*(r_0)$ and $B^*(r_0 + 1)$ are nonempty. Merge the two opposite nonempty rays $r_0$ and $r_0 + 1$ and delete the two empty rays $0$ and $1$: specifically, define $B' : \mathbb{Z}_{2 r'} \to 2^{[m]}$ for $0 \le k < 2 r'$ by
+\begin{equation}\label{eq:24}
+B'(k) = \begin{cases} B^*(k + 1), & 1 \le k \le r' - 1, \\ B^*(r_0) \cup B^*(r_0 + 1), & k = r', \\ B^*(k + 2), & r' + 1 \le k \le 2 r' - 1, \\ \emptyset, & k = 0. \end{cases}
+\end{equation}
+
+Because $B^*(0) = B^*(1) = \emptyset$, the open-semicircle sums of $B'$ match those of $B^*$ identically: for every subset $C \subseteq [m]$, setting $S'(C, k) = \sum_{t = 1}^{r' - 1} |C \cap B'(k + t)|$ and $S^*(C, s) = \sum_{t = 1}^{r_0 - 1} |C \cap B^*(s + t)|$, one verifies directly that $S'(C, 0) = S^*(C, 0)$, $S'(C, r') = S^*(C, r_0 + 1)$, $S'(C, k) = S^*(C, k + 1)$ for $1 \le k < r'$, and $S'(C, k) = S^*(C, k + 2)$ for $r' < k < 2 r'$. Taking $C = [m]$ shows immediately that $B'$ satisfies Conditions 1, 2, and 4 with $r' = r_0 - 1$ diameters. Moreover, for any nonempty $C \subseteq [m]$, $C$ is standard-positive for $B'$ if and only if $S'(C, k) > 0 \Leftrightarrow S'(C, k + r') > 0$ for all $0 \le k < r'$, which matches $S^*(C, s) > 0 \Rightarrow S^*(C, s + r_0) > 0$ for every $0 \le s < 2 r_0$: for $2 \le s < r_0$ and $r_0 + 2 \le s < 2 r_0$ this is directly $k = s - 1$ (since $k + r' + 2 = s + r_0$); for $s = 0$, if $C$ meets $\{1, \dots, r_0 - 1\}$ then $S'(C, 0) > 0$ gives $S^*(C, r_0 + 1) > 0$, so $C$ meets $\{r_0 + 2, \dots, 2 r_0\} = \{r_0 + 2, \dots, 2 r_0 - 1\}$ (since $B^*(0) = \emptyset$), which lies inside $\{r_0 + 1, \dots, 2 r_0 - 1\}$; for $s = 1$, if $C$ meets $B^*(1 + t)$ ($1 \le t \le r_0 - 2$) then $S^*(C, 0) > 0$ implies $S^*(C, r_0 + 1) > 0$, whereas if $C$ meets $B^*(r_0)$ then $S^*(C, 2) > 0$ (as $r_0 = 2 + (r_0 - 2)$) gives $S^*(C, r_0 + 2) > 0$, forcing $C$ to meet $\{r_0 + 3, \dots, 2 r_0 - 1\} \subseteq \{r_0 + 2, \dots, 2 r_0\}$ since $B^*(0) = B^*(1) = \emptyset$; and $s = r_0, r_0 + 1$ are symmetric. Thus $\mathcal{L}^{\mathrm{std}}(r', B') = \mathcal{L}^{\mathrm{std}}(r_0, B_0)$. Since $r'$ decreases strictly at each contraction step, iteration terminates in a contracted standard Gale diagram $(r, B)$ with $\mathcal{L}^{\mathrm{std}}(r, B) = \mathcal{L}^{\mathrm{Gale}}(g)$.
+\end{proof}
+
+\subsection{Dihedral rigidity and free orbits of size $4r$}\label{subsec:4.2}
+
+
+\begin{theorem}[{Combinatorial dihedral rigidity and free $D_{2r}$-action}]\label{the:4.4}
+
+Let $m \ge 5$, let $B_1 : \mathbb{Z}_{2 r_1} \to 2^{[m]}$ and $B_2 : \mathbb{Z}_{2 r_2} \to 2^{[m]}$ be contracted standard Gale diagrams, and write $\mathcal{L}_i = \mathcal{L}^{\mathrm{std}}(r_i, B_i)$.
+\begin{enumerate}
+\item If $\mathcal{L}_1 = \mathcal{L}_2$, then $r_1 = r_2$ and $B_1, B_2$ are dihedrally equivalent.
+\item Conversely, if $r_1 = r_2 = r$ and $B_1, B_2$ are dihedrally equivalent, then $\mathcal{L}_1 = \mathcal{L}_2$.
+\item For every contracted standard Gale diagram $B_0 : \mathbb{Z}_{2r} \to 2^{[m]}$ ($m \ge 5$), the dihedral orbit $\{B : \mathbb{Z}_{2r} \to 2^{[m]} : B \text{ dihedrally equivalent to } B_0\}$ has cardinality exactly $4r$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(2) Rotations $j \mapsto s + j$ permute open semicircles directly, and reflections $j \mapsto s - j$ map $\{s - j + 1, \dots, s - j + r - 1\}$ bijectively onto $\{s - (j + r) + 1, \dots, s - (j + r) + r - 1\}$ via $t \mapsto r - t$, preserving standard-positivity.
+
+(1) Fix a contracted standard Gale diagram $B : \mathbb{Z}_{2r} \to 2^{[m]}$ and set $\mathcal{L} = \mathcal{L}^{\mathrm{std}}(r, B)$. Call $C \subseteq [m]$ a \emph{coface} if $[m] \setminus C \in \mathcal{L}$ and $C \ne \emptyset$ (so $C$ is standard-positive). Write $j(a) \in \mathbb{Z}_{2r}$ for the unique ray containing $a \in [m]$. Then:
+\begin{itemize}
+\item A $2$-set $\{a, b\}$ ($a \ne b$) is a coface if and only if $j(b) = j(a) + r$ (opposite rays).
+\item A $3$-set $\{a, b, c\}$ containing no $2$-element coface is a coface if and only if $a, b, c$ lie on three distinct rays forming a strictly balanced triple: writing $j(b) = j(a) + d_1$ and $j(c) = j(a) + d_2$ with $0 \le d_1, d_2 < 2r$, either $1 \le d_1 < r < d_2$ and $d_2 - d_1 < r$, or $1 \le d_2 < r < d_1$ and $d_1 - d_2 < r$.
+\item Two distinct labels $a, b \in [m]$ lie on the \emph{same ray} ($j(a) = j(b)$) if and only if (i) for every $x \in [m]$, $\{a, x\}$ is a $2$-coface if and only if $\{b, x\}$ is a $2$-coface, and (ii) there is no $x \in [m]$ for which $\{a, b, x\}$ is a minimal $3$-coface. Indeed, if $j(a) = j(b)$, then (i) holds because cofaces depend only on occupied rays, and (ii) holds because $\{a, b, x\}$ occupies at most two rays (so if it is a coface, $\{a, x\}$ is already a $2$-coface). Conversely, suppose $j(b) = j(a) + d$ with $1 \le d < 2r$. If $d = r$, then $\{a, b\}$ is a $2$-coface while $\{a, a\}$ is not, violating (i). Replacing $(a, b)$ by $(b, a)$ if necessary, assume $1 \le d < r$. If $B(j(a) + r) \ne \emptyset$ or $B(j(b) + r) \ne \emptyset$, a label on that opposite ray violates (i). Otherwise $B(j(a) + r) = B(j(a) + r + d) = \emptyset$; Condition 3 forbids $d = 1$ and supplies $1 \le t \le d - 1$ with some $x \in B(j(a) + r + t)$. Then $\{a, b, x\}$ has offsets $(0, d, r + t)$ from $j(a)$ satisfying $1 \le d < r < r + t < 2r$ and $(r + t) - d = r - (d - t) < r$, while its three opposites are non-coincident, so $\{a, b, x\}$ is a minimal $3$-coface, violating (ii).
+\end{itemize}
+
+Thus $\mathcal{L}$ uniquely determines the partition of $[m]$ into nonempty ray blocks $\{B(j) : B(j) \ne \emptyset\}$, and pairs two nonempty blocks into the same diameter if and only if their product consists of $2$-cofaces. Consequently $r$ equals the number of equivalence classes of nonempty blocks under the $2$-coface pairing, forcing $r_1 = r_2 = r$.
+
+It remains to show that $\mathcal{L}$ determines the cyclic order of the $r$ diameters (and the coupled orientation of opposite rays) up to $D_{2r}$. Denote the diameters by $\Delta_k = \{k, k + r\}$ ($0 \le k < r$). Consider two cases:
+
+\emph{Case A: $B$ is simplicial} (no $2$-cofaces). By Condition 2, each diameter has a unique occupied ray; by Condition 3, the occupied rays must alternate empty and nonempty around $\mathbb{Z}_{2r}$, which forces $r$ to be odd ($r = 2q + 1 \ge 3$) and the occupied rays to be either all even indices $\{0, 2, \dots, 2r - 2\}$ or all odd indices $\{1, 3, \dots, 2r - 1\}$; up to a shift by $1$, assume the even indices $2k$ ($0 \le k < r$) are occupied. Pick representatives $a_k \in B(2k)$ for $k \in \mathbb{Z}_r$. Call two distinct occupied rays $2u, 2v$ \emph{cycle-adjacent} if there is a unique occupied ray $2w$ such that $\{a_u, a_v, a_w\}$ is a minimal $3$-coface. Writing $2v - 2u \equiv 2t \pmod{2r}$ with $1 \le t \le r - 1$ and assuming $2t < r$ (that is, $1 \le t \le q$, after swapping $u$ and $v$ if needed), $\{a_u, a_v, a_w\}$ is a $3$-coface if and only if $2w - 2u \in \{r + 1, r + 3, \dots, r + 2t - 1\}$, which comprises exactly $t$ occupied rays. Hence there is a unique such ray $2w$ if and only if $t = 1$ (or symmetrically $t = r - 1$), i.e., $v = u \pm 1$ in $\mathbb{Z}_r$, and that unique ray is $2w = 2u + r + 1$ (for $v = u + 1$). Therefore $\mathcal{L}$ determines the cycle graph on the $r$ occupied blocks $\{B(2k) : k \in \mathbb{Z}_r\}$ (giving a $D_r$-equivalence $u \mapsto u_0 \pm u$ in $\mathbb{Z}_r$, which lifts to the $D_{2r}$-equivalence $2u \mapsto 2 u_0 \pm 2u$ in $\mathbb{Z}_{2r}$).
+
+\emph{Case B: $B$ is non-simplicial} (some $2$-coface exists). By the ray and $2$-coface tests above, $\mathcal{L}$ recovers all occupied rays and all double-occupied diameters $\{j, j + r\}$ ($B(j), B(j + r) \ne \emptyset$). Fix a double-occupied diameter $\{j_0, j_0 + r\}$ with $a_0 \in B(j_0)$ and $a'_0 \in B(j_0 + r)$. Two occupied rays $j_1, j_2 \notin \{j_0, j_0 + r\}$ belong to the \emph{same} open semicircle around $\{j_0, j_0 + r\}$ if and only if $j_2 \ne j_1 + r$ and neither $\{a_0, a_1, a_2\}$ nor $\{a'_0, a_1, a_2\}$ ($a_1 \in B(j_1), a_2 \in B(j_2)$) is a minimal $3$-coface: if $j_1, j_2$ lie in the same open semicircle, $\{j_0, j_1, j_2\}$ and $\{j_0 + r, j_1, j_2\}$ each lie in a closed semicircle, whereas if $j_1 = j_0 + t$ and $j_2 = j_0 + r + s$ with $1 \le t, s < r$ and $s \ne t$, then $\{a_0, a_1, a_2\}$ is a minimal $3$-coface when $s < t$ and $\{a'_0, a_1, a_2\}$ is a minimal $3$-coface when $t < s$. By Condition 4 both open semicircles are occupied, so $\mathcal{L}$ recovers the unordered pair of open semicircles (up to reflection $t \mapsto -t$). Grouping each double-occupied pair $\{j_0 + t, j_0 + r + t\}$ into a single diameter $\Delta_t$ ($1 \le t < r$) together with the remaining single-occupied diameters $\Delta_t$ (each containing a unique occupied ray, either $j_0 + t$ or $j_0 + r + t$), the total number of diameters $1 + (r - 1) = r$ is an invariant of $\mathcal{L}$ (reconfirming $r_1 = r_2 = r$), and the strict linear order $1 \le t_1 < t_2 \le r - 1$ is uniquely determined by $\mathcal{L}$: if $B(j_0 + t_1)$ and $B(j_0 + r + t_2)$ are both nonempty, then $\{a'_0, a_1, a'_2\}$ is a minimal $3$-coface while $\{a_0, a_1, a'_2\}$ is not; if $B(j_0 + r + t_1)$ and $B(j_0 + t_2)$ are both nonempty, then $\{a_0, a'_1, a_2\}$ is a minimal $3$-coface while $\{a'_0, a'_1, a_2\}$ is not; and if $\Delta_{t_1}, \Delta_{t_2}$ are both single-occupied on the same open semicircle, say $B(j_0 + t_1), B(j_0 + t_2) \ne \emptyset$ and $B(j_0 + r + t_1) = B(j_0 + r + t_2) = \emptyset$, then Condition 3 rules out $t_2 = t_1 + 1$ and produces $t_1 < s < t_2$ with $B(j_0 + r + s) \ne \emptyset$, placing $\Delta_{t_1} < \Delta_s < \Delta_{t_2}$ by the preceding two cases (and symmetrically on the opposite semicircle). Choosing $j_0$ versus $j_0 + r$ ($t \mapsto r + t$) and one of the two open semicircles ($t \mapsto -t$) determines $(B(j_0 + t))_{t \in \mathbb{Z}_{2r}}$ uniquely up to $D_{2r}$.
+
+(3) Suppose $B_0(s_1 + \varepsilon_1 j) = B_0(s_2 + \varepsilon_2 j)$ for all $j \in \mathbb{Z}_{2r}$, with $s_1, s_2 \in \mathbb{Z}_{2r}$ and $\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$. Writing $\tau(j) = s + \varepsilon j$ for the induced dihedral element, we have $B_0(\tau(j)) = B_0(j)$ for every $j \in \mathbb{Z}_{2r}$. Since the sets $B_0(j)$ are pairwise disjoint, every \emph{nonempty} ray $j$ must satisfy $\tau(j) = j$. If $\varepsilon = +1$, then $s + j = j$ for any single nonempty ray $j$ gives $s = 0$. If $\varepsilon = -1$, then $\tau(j) = s - j = j$ means $2j = s$ in $\mathbb{Z}_{2r}$, which has at most two solutions in $\mathbb{Z}_{2r}$ (namely $j_1$ and $j_1 + r$ if $s$ is even, and none if $s$ is odd); those two solutions lie on a single diameter, whereas by Condition 4 the open semicircle $\{j_1 + 1, \dots, j_1 + r - 1\}$ contains at least one nonempty ray $j_2 \notin \{j_1, j_1 + r\}$, contradiction. Thus $(s_1, \varepsilon_1) = (s_2, \varepsilon_2)$, and the map $(s, \varepsilon) \mapsto (j \mapsto B_0(s + \varepsilon j))$ is injective on $\mathbb{Z}_{2r} \times \{\pm 1\}$ of size $2r \cdot 2 = 4r$.
+\end{proof}
+
+\subsection{Orbit-sum reduction of corank-three counts}\label{subsec:4.3}
+
+
+\begin{corollary}[{Orbit-sum formulas}]\label{cor:4.5}
+
+For every $m \ge 5$:
+\begin{enumerate}
+\item $4r \mid G(m, r)$ for all $r \ge 0$, $G(m, r) = 0$ for $r > m$, and
+\begin{equation}\label{eq:25}
+c_0(m) = \sum_{r = 2}^{m} \frac{G(m, r)}{4r}, \qquad c_s(m, m - 3) = \sum_{r = 2}^{m} \frac{G_s(m, r)}{4r},
+\end{equation}
+where $G_s(m, r)$ is the number of simplicial contracted standard Gale diagrams on $[m]$ with $r$ diameters.
+\item For every $d \ge 2$, $c^{(z)}(d + 3, d) = 0$ for all $z \ge d - 1$, $c^{(z)}(d + 3, d) = \binom{d + 3}{z} c_0(d + 3 - z)$ for $0 \le z \le d - 2$, and $c(d + 3, d) = \sum_{z = 0}^{d - 2} \binom{d + 3}{z} c_0(d + 3 - z)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) By Condition 2, each of the $r$ diameters contains at least one label of $[m]$, so $G(m, r) = 0$ for $r > m$ (and $G(m, r) = 0$ for $r \in \{0, 1\}$ since $r \ge 2$ in Definition 4.1). Combining Proposition 2.2, Lemma 4.2, Lemma 4.3, and Theorem 4.4 partitions the set of contracted standard Gale diagrams with $r$ diameters into free $D_{2r}$-orbits of size $4r$, in one-to-one correspondence with apex-free labelled types in $\mathcal{T}(m, m - 3)$ partitioned by diameter count $2 \le r \le m$. A simplicial polytope in corank $k = 2$ is automatically apex-free (if $g_{i_0} = 0$, then $\{i_0\}$ is minimal positively dependent of size $1 < 3$), so restricting to simplicial diagrams gives the formula for $c_s(m, m - 3)$.
+
+(2) For any valid Gale configuration $g : [n] \to \mathbb{R}^2$ ($n = d + 3$), there are at least five nonzero vectors $g_i$: choose $i_0$ with $g_{i_0} \ne 0$ and a nonzero $u \in \mathbb{R}^2$ orthogonal to $g_{i_0}$; the two open half-spaces $\langle u, \cdot \rangle > 0$ and $\langle u, \cdot \rangle < 0$ are disjoint, miss $i_0$ and all zero vectors, and each contain at least two indices, giving at least $1 + 2 + 2 = 5$ nonzero vectors. Thus $|\mathrm{ap}(\mathcal{L})| \le n - 5 = d - 2$ for every $\mathcal{L} \in \mathcal{T}(d + 3, d)$, so $c^{(z)}(d + 3, d) = 0$ for $z \ge d - 1$ and Proposition 2.3 yields \eqref{eq:10}.
+\end{proof}
+
+\section{Exact Enumeration and Exponential Generating Functions}\label{sec:5}
+
+
+\subsection{Ordered mixed set partitions}\label{subsec:5.1}
+
+
+For integers $m, a, b \ge 0$, let $M(m; a, b)$ denote the number of surjections $f : [m] \to [a + b]$ such that $|f^{-1}(t)| \ge 2$ for $0 \le t < a$ and $|f^{-1}(t)| \ge 1$ for $a \le t < a + b$. Note that $M(m; 0, k) = k! S(m, k)$, as verified by induction on $k$: choosing the last fiber $T \subseteq [m]$ of size $j \ge 1$ gives $M(m; 0, k + 1) = \sum_{j = 1}^{m} \binom{m}{j} M(m - j; 0, k)$, which matches the binomial recurrence $(k + 1) S(m, k + 1) = \sum_{j = 1}^{m} \binom{m}{j} S(m - j, k)$ multiplied by $k!$. More generally, peeling the last block gives $M(m; a, b + 1) = \sum_{j = 1}^{m} \binom{m}{j} M(m - j; a, b)$ and $M(m; a + 1, 0) = \sum_{j = 2}^{m} \binom{m}{j} M(m - j; a, 0)$. Since the EGFs of nonempty sets and sets of size at least $2$ are $u = e^x - 1 = \sum_{m \ge 1} x^m / m!$ and $u - x = e^x - 1 - x = \sum_{m \ge 2} x^m / m!$, absolutely convergent Cauchy multiplication of exponential generating functions gives, for all $a, b \ge 0$ and all $x \in \mathbb{R}$,
+\begin{equation}\label{eq:26}
+\sum_{m = 0}^{\infty} M(m; a, b)\, \frac{x^m}{m!} = (u - x)^a u^b, \qquad \sum_{m = 0}^{\infty} m^{\underline{p}}\, q!\, S(m - p, q)\, \frac{x^m}{m!} = x^p u^q,
+\end{equation}
+
+where $m^{\underline{p}} = m (m - 1) \dotsm (m - p + 1)$ (equal to $0$ for $m < p$). If $S \subseteq \mathbb{Z}_N$ is a prescribed set of nonempty rays and $F \subseteq S$ is a subset of rays constrained to carry at least two labels (while rays in $S \setminus F$ carry at least one label and rays outside $S$ are empty), the number of ray partitions $B : \mathbb{Z}_N \to 2^{[m]}$ with this exact profile is $M(m; |F|, |S \setminus F|)$.
+
+Recall also the standard identity of convergent real power series: if $\sum_{m \ge 0} \alpha_m x^m = \sum_{m \ge 0} \beta_m x^m$ for all $|x| < \delta$ ($\delta > 0$), then $\alpha_m = \beta_m$ for every $m \ge 0$ (by induction on $m$, dividing out $x^m$ and letting $x \to 0$). Expanding $(u - x)^3 = u^3 - 3x u^2 + 3 x^2 u - x^3$ and equating coefficients of $x^n / n!$ for $n \ge 5$ via (26) (with $S(n - 2, 1) = 1$) gives
+\begin{equation}\label{eq:27}
+M(n; 3, 0) = 6 S(n, 3) - 6 n\, S(n - 1, 2) + 3 n (n - 1) = 6\Bigl(S(n, 3) + \binom{n}{2} - n\, S(n - 1, 2)\Bigr).
+\end{equation}
+
+\subsection{Simplicial corank-three closed form and EGF}\label{subsec:5.2}
+
+
+\begin{proof}[Proof of Theorem 1.2(1) and Theorem 1.3(1)]
+Let $n = d + 3 \ge 5$ and $r \ge 2$. As shown in Case A of Theorem 4.4, a simplicial contracted standard Gale diagram $B : \mathbb{Z}_{2r} \to 2^{[n]}$ exists only when $r = 2j + 1 \ge 3$ is odd, and its support $S = \{t \in \mathbb{Z}_{2r} : B(t) \ne \emptyset\}$ must be either the $r$ even rays $S_{\mathrm{ev}}$ or the $r$ odd rays $S_{\mathrm{od}}$ (two disjoint choices). When $r = 2j + 1 \ge 5$ ($j \ge 2$), every open semicircle $\{t + 1, \dots, t + r - 1\}$ has length $r - 1 = 2j \ge 4$ and therefore contains $j \ge 2$ rays of $S_{\mathrm{ev}}$ and $j \ge 2$ rays of $S_{\mathrm{od}}$, so Condition 4 holds automatically for any nonempty occupation of $S_{\mathrm{ev}}$ (or $S_{\mathrm{od}}$). Hence $G_s(n, 2j + 1) = 2\, M(n; 0, 2j + 1) = 2 (2j + 1)!\, S(n, 2j + 1)$ for all $j \ge 2$, and dividing by $4(2j + 1)$ gives $\frac{(2j)!}{2}\, S(n, 2j + 1)$. When $r = 3$ ($j = 1$), the open semicircle $\{2k - 1, 2k\}$ around $2k - 2$ meets $S_{\mathrm{ev}}$ only in $\{2k\}$, so Condition 4 holds if and only if $|B(t)| \ge 2$ for each of the three occupied rays $t \in S$; thus $G_s(n, 3) = 2\, M(n; 3, 0)$ (note $M(n; 3, 0) = 0$ for $n = 5$, as $3 \cdot 2 = 6 > 5$, and indeed \eqref{eq:27} gives $6(25 + 10 - 35) = 0$). Dividing by $4 \cdot 3 = 12$ and substituting \eqref{eq:27} and \eqref{eq:25} proves \eqref{eq:8}.
+
+For the EGF (11), assume $|x| < \ln 2$. Then $e^{|x|} < 2$, so $u_a = e^{|x|} - 1 \in [0, 1)$ and $|u| = |e^x - 1| \le u_a < 1$ (indeed, $e^x \in (1 / 2, 2)$ implies $-1 / 2 < u < 1$). From $-\ln(1 - w) = \sum_{r = 1}^{\infty} w^r / r$ ($|w| < 1$) applied at $w = u$ and $w = -u$, using $1 - u = 2 - e^x$ and $1 + u = e^x$, we obtain
+\begin{equation}\label{eq:28}
+\sum_{j = 0}^{\infty} \frac{u^{2j + 1}}{2(2j + 1)} = \frac{1}{4}\bigl(-\ln(1 - u) + \ln(1 + u)\bigr) = -\frac{1}{4}\ln(2 - e^x) + \frac{x}{4}.
+\end{equation}
+
+Subtracting the $j = 0$ and $j = 1$ terms $u / 2 + u^3 / 6$ leaves $\sum_{j = 2}^{\infty} \frac{u^{2j + 1}}{2(2j + 1)}$. Expanding each $u^{2j + 1} = \sum_{n = 0}^{\infty} (2j + 1)! S(n, 2j + 1) x^n / n!$ yields a double series whose absolute sum at $|x|$ equals $\sum_{j = 2}^{\infty} u_a^{2j + 1} / (2(2j + 1)) < \infty$, justifying interchange of summation by Fubini's theorem. Adding $\frac{1}{6}(u - x)^3 = \sum_{n = 0}^{\infty} \frac{M(n; 3, 0)}{6} \frac{x^n}{n!}$ (which vanishes for $n \le 5$, while $S(n, 2j + 1) = 0$ for $n < 5 \le 2j + 1$), the $n$-th coefficient equals $c_s(n, n - 3) / n!$ for all $n \ge 5$ and $0$ for $n \le 4$, and the sum equals
+\[
+\frac{(u - x)^3}{6} - \frac{1}{4}\ln(2 - e^x) + \frac{x}{4} - \frac{u}{2} - \frac{u^3}{6} = -\frac{1}{4}\ln(2 - e^x) + \frac{x}{4} - \frac{u}{2} - \frac{x}{2} u^2 + \frac{x^2}{2} u - \frac{x^3}{6} = F_s(x),
+\]
+
+proving \eqref{eq:11}.
+\end{proof}
+
+\subsection{The twisted diameter transfer matrix}\label{subsec:5.3}
+
+
+To count all contracted standard Gale diagrams, call a support mask $S \subseteq \mathbb{Z}_{2r}$ ($r \ge 1$) \emph{admissible} if for every $j \in \mathbb{Z}_{2r}$, ($j \in S$ or $j + r \in S$) and ($j \in S$ or $j + 1 \in S$), and let $G_{\mathrm{adj}}(m, r) = \sum_{S \text{ admissible}} |S|!\, S(m, |S|)$ count partitions of $[m]$ satisfying Conditions 1, 2, and 3 of Definition 4.1 (without Condition 4).
+
+\begin{lemma}[{Automatic semicircle condition for $r \ge 5$}]\label{lem:5.1}
+
+For every $m \ge 0$ and every $r \ge 5$, $G(m, r) = G_{\mathrm{adj}}(m, r)$.
+\end{lemma}
+
+\begin{proof}
+When $r \ge 5$, every open semicircle $\{j + 1, \dots, j + r - 1\}$ contains the two disjoint adjacent pairs $\{j + 1, j + 2\}$ and $\{j + 3, j + 4\}$. Condition 3 forces at least one nonempty ray in each pair, so $\sum_{t = 1}^{r - 1} |B(j + t)| \ge 1 + 1 = 2$ holds automatically.
+\end{proof}
+
+\begin{proposition}[{Twisted transfer matrix and logarithmic trace}]\label{pro:5.2}
+
+For every $r \ge 1$ and $u \in \mathbb{R}$, define the polynomial $a_r(u)$ by $a_0(u) = 2$, $a_1(u) = u + u^2$, and $a_{r + 2}(u) = (u + u^2) a_{r + 1}(u) + u^3 a_r(u)$ for $r \ge 0$.
+\begin{enumerate}
+\item For every $r \ge 1$, $\sum_{S \subseteq \mathbb{Z}_{2r} \text{ admissible}} u^{|S|} = a_r(u) - (-u)^r$, and hence for every $x \in \mathbb{R}$ (with $u = e^x - 1$),
+\begin{equation}\label{eq:29}
+\sum_{m = 0}^{\infty} G_{\mathrm{adj}}(m, r)\, \frac{x^m}{m!} = a_r(u) - (-u)^r.
+\end{equation}
+\item For every $x \in \mathbb{R}$ with $|x| < 1 / 5$ (and $u = e^x - 1$),
+\begin{equation}\label{eq:30}
+\sum_{r = 1}^{\infty} \frac{a_r(u) - (-u)^r}{4r} = -\frac{1}{4}\ln(1 - u - u^2 - u^3) + \frac{x}{4}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Encode an admissible mask $S \subseteq \mathbb{Z}_{2r}$ by its diameter-state tuple $\sigma = (\sigma_0, \dots, \sigma_{r - 1}) \in \{0, 1, 2\}^r$, where for $0 \le t < r$:
+\begin{itemize}
+\item $\sigma_t = 0$ means $t \in S$ and $t + r \notin S$ (weight $w(0) = u$);
+\item $\sigma_t = 1$ means $t \notin S$ and $t + r \in S$ (weight $w(1) = u$);
+\item $\sigma_t = 2$ means $t \in S$ and $t + r \in S$ (weight $w(2) = u^2$).
+\end{itemize}
+
+This covers all masks satisfying Condition 2 (since $t \notin S$ and $t + r \notin S$ is forbidden), and $u^{|S|} = \prod_{t = 0}^{r - 1} w(\sigma_t)$. For $0 \le t < r - 1$, adjacency between $\{t, t + 1\}$ and between $\{t + r, t + 1 + r\}$ forbids precisely $(\sigma_t, \sigma_{t + 1}) \in \{(0, 0), (1, 1)\}$: $(\sigma_t, \sigma_{t + 1}) = (1, 1)$ leaves $t, t + 1 \notin S$, $(\sigma_t, \sigma_{t + 1}) = (0, 0)$ leaves $t + r, t + 1 + r \notin S$, and all other seven pairs in $\{0, 1, 2\}^2$ keep at least one ray of each adjacent pair inside $S$. At the wrap-around boundary from $t = r - 1$ to $t = 0$, ray $r - 1$ is followed by ray $r = 0 + r$ and ray $2r - 1$ is followed by ray $0$, so the boundary adjacency holds if and only if $(\sigma_{r - 1}, \tau(\sigma_0))$ is a permitted transition, where $\tau$ is the polarity-swap involution $\tau(0) = 1$, $\tau(1) = 0$, $\tau(2) = 2$. Introducing the $3 \times 3$ transfer matrix and twist matrix
+\begin{equation}\label{eq:31}
+M(u) = \begin{pmatrix} 0 & u & u^2 \\ u & 0 & u^2 \\ u & u & u^2 \end{pmatrix}, \qquad J = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+\end{equation}
+
+we obtain $\sum_{S \text{ admissible}} u^{|S|} = \mathrm{tr}\bigl(M(u)^r J\bigr) = (M^r)_{0, 1} + (M^r)_{1, 0} + (M^r)_{2, 2}$. The matrix $M(u)$ commutes with $J$ (swapping states $0$ and $1$), and splits according to the $+1$ and $-1$ eigenspaces of $J$: on the antisymmetric line $\mathrm{span}((1, -1, 0)^{\mathsf{T}})$, $M(u)$ has eigenvalue $-u$ and $J$ acts as $-1$, since by induction $(M^r)_{0, 0} - (M^r)_{0, 1} = (-u)^r$; on the two-dimensional symmetric space $\{(y_0, y_0, y_2)^{\mathsf{T}}\}$ (where $J$ acts as $+1$), $M(u)$ induces the $2 \times 2$ matrix
+\begin{equation}\label{eq:32}
+M_+(u) = \begin{pmatrix} u & u^2 \\ 2u & u^2 \end{pmatrix}, \qquad \mathrm{tr}\, M_+(u) = u + u^2, \qquad \det M_+(u) = -u^3.
+\end{equation}
+
+Thus $a_r(u) = \mathrm{tr}\bigl(M_+(u)^r\bigr) = (M^r)_{0, 0} + (M^r)_{0, 1} + (M^r)_{2, 2}$ satisfies $a_0(u) = 2$, $a_1(u) = u + u^2$, and (by Cayley--Hamilton on $M_+(u)$) $a_{r + 2}(u) = (u + u^2) a_{r + 1}(u) + u^3 a_r(u)$, while
+\[
+\mathrm{tr}\bigl(M(u)^r J\bigr) = 2 (M^r)_{0, 1} + (M^r)_{2, 2} = a_r(u) - \bigl((M^r)_{0, 0} - (M^r)_{0, 1}\bigr) = a_r(u) - (-u)^r.
+\]
+
+Summing \eqref{eq:26} (with $a = 0, b = |S|$) over all admissible $S \subseteq \mathbb{Z}_{2r}$ yields \eqref{eq:29}.
+
+(2) For $|x| < 1 / 5$, Taylor's remainder bound gives $|u - x| \le \frac{3}{4}|x|^2$, so $|u| \le \frac{1}{5} + \frac{3}{100} < \frac{1}{4}$. Over $\mathbb{C}$, factor $z^2 - (u + u^2) z - u^3 = (z - \mu_1)(z - \mu_2)$ via a square root $\delta \in \mathbb{C}$ of $\Delta = (u + u^2)^2 + 4 u^3$. Since $|u| < 1 / 4$, we have $|\Delta| \le (|u| + |u|^2)^2 + 4 |u|^3 \le \bigl((5 / 4)^2 + 1\bigr) |u|^2 = \frac{41}{16} |u|^2 < \frac{49}{16} |u|^2$, so $|\delta| \le \frac{7}{4} |u|$ and $|\mu_i| \le \frac{1}{2}\bigl(|u| + |u|^2 + |\delta|\bigr) \le \frac{1}{2}\bigl(\frac{5}{4} + \frac{7}{4}\bigr) |u| = \frac{3}{2} |u| < \frac{3}{8} < \frac{1}{2}$. By induction on $r$, $a_r(u) = \mu_1^r + \mu_2^r$ for all $r \ge 0$, with $\mu_1 + \mu_2 = u + u^2$, $\mu_1 \mu_2 = -u^3$, and $(1 - \mu_1)(1 - \mu_2) = 1 - u - u^2 - u^3$. For every $t \in [0, 1]$, $|t \mu_i| < 1 / 2 < 1$, so summing the two convergent geometric series and taking real parts yields
+\begin{equation}\label{eq:33}
+\sum_{r = 0}^{\infty} a_{r + 1}(u)\, t^r = \frac{\mu_1}{1 - t \mu_1} + \frac{\mu_2}{1 - t \mu_2} = \frac{u + u^2 + 2 t u^3}{1 - t(u + u^2) - t^2 u^3},
+\end{equation}
+
+where the denominator is strictly positive on $[0, 1]$ (since $|u| + |u|^2 + |u|^3 < 1 / 4 + 1 / 16 + 1 / 64 < 1$). Because $|a_{r + 1}(u) t^r| \le 2 (1 / 2)^r$ uniformly on $[0, 1]$, dominated convergence permits termwise integration over $t \in [0, 1]$, giving
+\begin{equation}\label{eq:34}
+\sum_{r = 1}^{\infty} \frac{a_r(u)}{r} = \int_0^1 \frac{u + u^2 + 2 t u^3}{1 - t(u + u^2) - t^2 u^3}\, dt = -\ln(1 - u - u^2 - u^3).
+\end{equation}
+
+Subtracting $\sum_{r = 1}^{\infty} (-u)^r / r = -\ln(1 + u) = -x$ and dividing by $4$ gives \eqref{eq:30}.
+\end{proof}
+
+\subsection{Exact small-diameter corrections for $r \in \{1, 2, 3, 4\}$}\label{subsec:5.4}
+
+
+\begin{lemma}[{Exact derivation of $P_{\mathrm{corr}}(x)$}]\label{lem:5.3}
+
+For every $x \in \mathbb{R}$, with $u = e^x - 1$,
+\begin{equation}\label{eq:35}
+\sum_{m = 0}^{\infty} \left(\sum_{r = 2}^{4} \frac{G(m, r)}{4r} - \sum_{r = 1}^{4} \frac{G_{\mathrm{adj}}(m, r)}{4r}\right) \frac{x^m}{m!} = P_{\mathrm{corr}}(x).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For an admissible mask $S \subseteq \mathbb{Z}_{2r}$ with $r \in \{3, 4\}$, call a ray $k \in S$ \emph{forced} if $k$ is the unique element of $S$ in some open semicircle $\{j + 1, \dots, j + r - 1\}$, and write $F_r(S) \subseteq S$ for the set of forced rays. Since every open semicircle already meets $S$ (it has length $r - 1 \ge 2$ and so contains an adjacent pair), a partition $B$ with support $S$ satisfies Condition 4 if and only if $|B(k)| \ge 2$ for every $k \in F_r(S)$. By Section 5.1, the exponential generating function of $G(m, r)$ for $r \in \{3, 4\}$ equals $\sum_{S \text{ admissible}} (u - x)^{|F_r(S)|} u^{|S| - |F_r(S)|}$. We evaluate the four diameters $r = 1, 2, 3, 4$ in turn:
+\begin{enumerate}
+\item \emph{$r = 1$ (divisor $4$):} $a_1(u) - (-u)^1 = 2u + u^2$, so $-G_{\mathrm{adj}}(\cdot, 1) / 4$ contributes $-\frac{1}{2} u - \frac{1}{4} u^2$.
+\item \emph{$r = 2$ (divisor $8$):} An open semicircle $\{j + 1\}$ is a single ray, so Condition 4 forces all four rays of $\mathbb{Z}_4$ to have size $\ge 2$; hence $\mathrm{EGF}(G(\cdot, 2)) = (u - x)^4$. Meanwhile $a_2(u) - (-u)^2 = (u + u^2)^2 + 2 u^3 - u^2 = 4 u^3 + u^4$, so $\bigl(G(\cdot, 2) - G_{\mathrm{adj}}(\cdot, 2)\bigr) / 8$ contributes
+\[
+\frac{(u - x)^4 - 4 u^3 - u^4}{8} = -\frac{1}{2} u^3 - \frac{1}{2} x u^3 + \frac{3}{4} x^2 u^2 - \frac{1}{2} x^3 u + \frac{1}{8} x^4.
+\]
+\item \emph{$r = 3$ (divisor $12$):} An open semicircle $\{j, j + 1\}$ forces $k \in S$ if and only if $k - 1 \notin S$ or $k + 1 \notin S$. There are $15$ admissible masks $S \subseteq \mathbb{Z}_6$, falling into four $D_6$-orbits by $|S| \in \{3, 4, 5, 6\}$:
+\begin{itemize}
+\item $|S| = 3$: the $2$ alternating masks $\{0, 2, 4\}$ and $\{1, 3, 5\}$, each with $|F_3(S)| = 3$, contributing $2 (u - x)^3$;
+\item $|S| = 4$: the $6$ masks $\{j, j + 1, j + 3, j + 5\}$ ($j \in \mathbb{Z}_6$, missing the distance-$2$ pair $\{j + 2, j + 4\}$), each with $F_3(S) = \{j + 1, j + 3, j + 5\}$ of size $3$, contributing $6 (u - x)^3 u$;
+\item $|S| = 5$: the $6$ masks $\mathbb{Z}_6 \setminus \{j\}$, each with $F_3(S) = \{j - 1, j + 1\}$ of size $2$, contributing $6 (u - x)^2 u^3$;
+\item $|S| = 6$: the single full mask $\mathbb{Z}_6$ with $F_3(S) = \emptyset$, contributing $u^6$.
+\end{itemize}
+
+Note $2 u^3 + 6 u^4 + 6 u^5 + u^6 = a_3(u) - (-u)^3$. Thus $\bigl(G(\cdot, 3) - G_{\mathrm{adj}}(\cdot, 3)\bigr) / 12$ contributes
+\[
+\begin{aligned}
+&\frac{2\bigl((u - x)^3 - u^3\bigr) + 6 u\bigl((u - x)^3 - u^3\bigr) + 6 u^3\bigl((u - x)^2 - u^2\bigr)}{12} \\
+&\quad = -x\Bigl(\frac{1}{2} u^2 + \frac{3}{2} u^3 + u^4\Bigr) + x^2\Bigl(\frac{1}{2} u + \frac{3}{2} u^2 + \frac{1}{2} u^3\Bigr) - x^3\Bigl(\frac{1}{6} + \frac{1}{2} u\Bigr).
+\end{aligned}
+\]
+\item \emph{$r = 4$ (divisor $16$):} An open semicircle $\{k - 1, k, k + 1\}$ of length $3$ has $S \cap \{k - 1, k, k + 1\} = \{k\}$ if and only if $k \in S$ and $k - 1 \notin S$ and $k + 1 \notin S$ (since $k - 2, k - 1$ cannot both be outside $S$, neither $\{k - 2, k - 1, k\}$ nor $\{k, k + 1, k + 2\}$ can isolate $k$). Thus $F_4(S) = \{k \in S : k - 1 \notin S \text{ and } k + 1 \notin S\}$. Any mask with $F_4(S) \ne \emptyset$ contains some $k \in F_4(S)$, so $k - 1, k + 1 \notin S$, which by Conditions 2 and 3 forces $k - 2, k, k + 2, k + 3, k + 5 \in S$ (all five distinct in $\mathbb{Z}_8$), leaving only the ray $k + 4$ unconstrained.
+\begin{itemize}
+\item If $k + 4 \in S$, then $S = \mathbb{Z}_8 \setminus \{k - 1, k + 1\}$ ($8$ masks, each with $F_4(S) = \{k\}$ of size $1$ and $|S| = 6$), contributing $8\bigl((u - x) u^5 - u^6\bigr) = -8 x u^5$.
+\item If $k + 4 \notin S$, the three omitted rays $\{k - 1, k + 1, k + 4\}$ determine $k$ uniquely ($8$ masks, each with $F_4(S) = \{k\}$ of size $1$ and $|S| = 5$), contributing $8\bigl((u - x) u^4 - u^5\bigr) = -8 x u^4$.
+\item All remaining admissible masks have $F_4(S) = \emptyset$ and cancel identically between $G(\cdot, 4)$ and $G_{\mathrm{adj}}(\cdot, 4)$.
+\end{itemize}
+
+Dividing $-8 x u^4 - 8 x u^5$ by $16$ gives $-\frac{1}{2} x u^4 - \frac{1}{2} x u^5$.
+\end{enumerate}
+
+Adding the four contributions from $r = 1, 2, 3, 4$ yields $P_{\mathrm{corr}}(x)$ term for term.
+\end{proof}
+
+\subsection{Closed-form apex-free and general formulas and EGFs}\label{subsec:5.5}
+
+
+\begin{proof}[Proof of Theorem 1.2\eqref{eq:2}--\eqref{eq:3} and Theorem 1.3(2)]
+First, the polynomial $u + u^2 + u^3 = e^{3x} - 2 e^{2x} + 2 e^x - 1$ has EGF coefficients $w_0 = 0$ and $w_j = 3^j + 2 - 2 \cdot 2^j \ge 1$ for $j \ge 1$ (since $3^j + 2 > 2^{j + 1}$ for all $j \ge 1$). Induction on $k$ using \eqref{eq:4} and Cauchy multiplication yields $\sum_{m = 0}^{\infty} T(k, m) x^m / m! = (u + u^2 + u^3)^k$ for all $k \ge 0$ and $x \in \mathbb{R}$, with $T(k, m) = 0$ for $m < k$. Differentiating $(u + u^2 + u^3)^{k + 1}$ (combinatorially, applying Pascal's identity $\binom{m + 1}{j} = \binom{m}{j} + \binom{m}{j - 1}$ and swapping the binomial sum in \eqref{eq:4}) yields the integer identity
+\begin{equation}\label{eq:36}
+T(k + 1, m + 1) = (k + 1) \sum_{j = 0}^{m} \binom{m}{j} w_{j + 1}\, T(k, m - j),
+\end{equation}
+
+which proves $(k + 1) \mid T(k + 1, m + 1)$ for all $k, m \ge 0$ (and $T(k + 1, 0) = 0$), so $k \mid T(k, m)$ for every $k \ge 1$ and $m \ge 0$.
+
+Next, $P(u) = u + u^2 + u^3$ is strictly increasing on $\mathbb{R}$ because $P'(u) = 1 + 2u + 3u^2 = 3(u + 1 / 3)^2 + 2 / 3 > 0$, with $P(0) = 0 < 1 < 3 = P(1)$, so $P(u) = 1$ has a unique real root $u_* \in (0, 1)$, and $P(0.543689) < 1 < P(0.543690)$ gives $0.543689 < u_* < 0.543690$. Therefore $x_* = \ln(1 + u_*) > \ln(3 / 2) > 1 / 5$. For every $x \in \mathbb{R}$ with $|x| < x_*$, we have $u_a = e^{|x|} - 1 \in [0, u_*)$, so $0 \le P(u_a) < P(u_*) = 1$ and $|P(u)| \le P(|u|) \le P(u_a) < 1$ (as $|e^x - 1| \le e^{|x|} - 1$). Summing $\sum_{k = 1}^{\infty} P(u)^k / (4k) = -\frac{1}{4}\ln(1 - u - u^2 - u^3)$ and interchanging the double series with $\sum_{m \ge k} T(k, m) x^m / m!$ (dominated at $|x|$ by $-\frac{1}{4}\ln(1 - P(u_a)) < \infty$) yields, for all $|x| < x_*$,
+\begin{equation}\label{eq:37}
+\sum_{m = 1}^{\infty} \left(\frac{1}{4}\sum_{k = 1}^{m} \frac{T(k, m)}{k}\right) \frac{x^m}{m!} = -\frac{1}{4}\ln(1 - u - u^2 - u^3).
+\end{equation}
+
+On the smaller disk $|x| < 1 / 5$ ($< x_*$), combining Corollary 4.5(1), Lemma 5.1, Proposition 5.2, and Lemma 5.3 (together with $G(m, r) = 0$ for $m \le 4$ and $2 \le r \le 4$, since picking any nonempty ray $j_0$ and its two disjoint open semicircles requires at least $1 + 2 + 2 = 5$ vertices) gives
+\begin{equation}\label{eq:38}
+\sum_{m = 5}^{\infty} c_0(m)\, \frac{x^m}{m!} = -\frac{1}{4}\ln(1 - u - u^2 - u^3) + \frac{x}{4} + P_{\mathrm{corr}}(x) = C_0(x).
+\end{equation}
+
+Expanding each term $x^p u^q$ of $P_{\mathrm{corr}}(x)$ via (26), adding \eqref{eq:37} and $x / 4$, and equating coefficients of $x^m / m!$ on $|x| < 1 / 5$ shows that for every $m \ge 5$,
+\begin{equation}\label{eq:39}
+\begin{aligned}
+c_0(m) &= \frac{1}{4}\sum_{k = 1}^{m} \frac{T(k, m)}{k} - \frac{1}{2} - \frac{2 S(m, 2)}{4} - \frac{6 S(m, 3)}{2} \\
+&\quad - m\Bigl(\frac{2 S(m - 1, 2)}{2} + 2 \cdot 6 S(m - 1, 3)\Bigr) - m\Bigl(\frac{3}{2} \cdot 24 S(m - 1, 4) + \frac{1}{2} \cdot 120 S(m - 1, 5)\Bigr) \\
+&\quad + m(m - 1)\Bigl(\frac{1}{2} + \frac{9}{4} \cdot 2 S(m - 2, 2) + \frac{1}{2} \cdot 6 S(m - 2, 3)\Bigr) - m(m - 1)(m - 2),
+\end{aligned}
+\end{equation}
+
+and for $0 \le m \le 4$ the right-hand side vanishes identically. Since $-\frac{1}{2} - \frac{1}{2} S(m, 2) = -\frac{1}{2}(1 + 2^{m - 1} - 1) = -2^{m - 2}$ (an integer for $m \ge 2$), $m(m - 1) = 2\binom{m}{2}$, and $m(m - 1)(m - 2) = 6\binom{m}{3}$, every term outside $\frac{1}{4}\sum_{k = 1}^{m} T(k, m) / k$ in \eqref{eq:39} is an integer, which proves both $4 \mid \sum_{k = 1}^{m} T(k, m) / k$ and the exact closed form (9). Moreover, because the two series agree coefficientwise for \emph{every} $m \ge 0$, equation \eqref{eq:38} extends from $|x| < 1 / 5$ to the entire disk $|x| < x_*$, proving the first half of \eqref{eq:12}. Equation \eqref{eq:10} was proved in Corollary 4.5(2), and multiplying $\sum_{m \ge 5} c_0(m) x^m / m! = C_0(x)$ by $e^x = \sum_{z \ge 0} x^z / z!$ yields $\sum_{n \ge 5} c(n, n - 3) x^n / n! = e^x C_0(x) = C(x)$ for all $|x| < x_*$, proving the second half of \eqref{eq:12}. Direct evaluation of \eqref{eq:8}, \eqref{eq:9}, and \eqref{eq:10} at $n = 5, 6, 7, 8$ (using $(T(1, 1), \dots, T(1, 8)) = (1, 5, 19, 65, 211, 665, 2059, 6305)$ and \eqref{eq:4}) yields $c_s = 12, 195, 2145, 23170$, $c_0 = 12, 1155, 36270, 820225$, and $c = 12, 1227, 44607, 1143397$.
+\end{proof}
+
+\section{Singularity Analysis, Poisson Apex Law, and Proportion Asymptotics}\label{sec:6}
+
+
+\subsection{Certified five-decimal enclosures of the asymptotic constants}\label{subsec:6.1}
+
+
+For every $t \in (0, 1)$ and every integer $K \ge 1$, the power series $\ln\bigl((1 + t) / (1 - t)\bigr) = 2\sum_{k = 0}^{\infty} t^{2k + 1} / (2k + 1)$ has strictly positive terms and tail bounded by $2 t^{2K + 1} (2K + 1)^{-1} \sum_{j = 0}^{\infty} t^{2j} = 2 t^{2K + 1} / \bigl((2K + 1)(1 - t^2)\bigr)$, giving
+\begin{equation}\label{eq:40}
+2 \sum_{k = 0}^{K - 1} \frac{t^{2k + 1}}{2k + 1} \le \ln\frac{1 + t}{1 - t} \le 2 \sum_{k = 0}^{K - 1} \frac{t^{2k + 1}}{2k + 1} + \frac{2 t^{2K + 1}}{(2K + 1)(1 - t^2)}.
+\end{equation}
+
+As already verified in Section 5.5, $0.543689 < u_* < 0.543690$. Applying \eqref{eq:40} at $t = 1 / 3$ with $K = 6$ (so $(1 + t) / (1 - t) = 2$) gives $0.693147 < \ln 2 < 0.693148$. Since $1 + u = (1 + t) / (1 - t)$ for $t = u / (2 + u)$ and $0.2137403 < u_* / (2 + u_*) < 0.2137407$, applying \eqref{eq:40} with $K = 4$ at $a = 0.2137403$ and $b = 0.2137407$ gives $0.4341745 < x_* < 0.4341759$, and in particular $0.43417 < x_* < 0.43418$. Dividing these intervals yields $0.62638 < 0.4341745 / 0.693148 < \rho_* < 0.4341759 / 0.693147 < 0.62639$, and inverting $1.543689 < 1 + u_* < 1.543690$ yields $0.64779 < C_* < 0.64780$, establishing \eqref{eq:13}.
+
+\subsection{Unified simple-pole logarithmic coefficient extraction}\label{subsec:6.2}
+
+
+\begin{lemma}[{Logarithmic simple-pole transfer via removable singularity and Cauchy bounds}]\label{lem:6.1}
+
+Let $g : \mathbb{C} \to \mathbb{C}$ be an entire function, let $0 < \alpha < r < R$ and $\delta > 0$, and let $(L_m)_{m \ge 0}$ be a real sequence such that:
+\begin{enumerate}
+\item $g(0) = 0$, $g(\alpha) = 1$, $g'(\alpha) \ne 0$, and $g(x), g'(x) \in \mathbb{R}$ for all $x \in \mathbb{R}$;
+\item for every $z \in \mathbb{C}$ with $|z| < R$, $g(z) = 1$ implies $z = \alpha$;
+\item for every $x \in \mathbb{R}$ with $|x| < \min(\delta, \alpha)$, $g(x) < 1$ and $\sum_{m = 0}^{\infty} L_m x^m / m! = -\ln(1 - g(x))$.
+\end{enumerate}
+
+Then there exists $K > 0$ such that for every integer $m \ge 1$,
+\begin{equation}\label{eq:41}
+\left|\frac{L_m}{(m - 1)! / \alpha^m} - 1\right| \le K \Bigl(\frac{\alpha}{r}\Bigr)^m.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Riemann's removable singularity theorem for difference quotients, the functions $g_1(z) = (g(z) - 1) / (z - \alpha)$ (with $g_1(\alpha) = g'(\alpha)$), $g_2(z) = (g_1(z) - g'(\alpha)) / (z - \alpha)$ (with $g_2(\alpha) = g_1'(\alpha)$), and $d_1(z) = (g'(z) - g'(\alpha)) / (z - \alpha)$ (with $d_1(\alpha) = g''(\alpha)$) are entire. On the open disk $D(0, R) = \{z \in \mathbb{C} : |z| < R\}$, hypothesis 2 and $g_1(\alpha) = g'(\alpha) \ne 0$ imply $g_1(z) \ne 0$ everywhere. Hence $q(z) = (g_2(z) - d_1(z)) / g_1(z)$ is holomorphic on $D(0, R)$, and for every $z \in D(0, R) \setminus \{\alpha\}$, since $1 - g(z) = (\alpha - z) g_1(z)$ and $g_1(z) - g'(z) = (z - \alpha)(g_2(z) - d_1(z))$, we have
+\begin{equation}\label{eq:42}
+\frac{g'(z)}{1 - g(z)} - \frac{1}{\alpha - z} = \frac{g'(z) - g_1(z)}{(\alpha - z) g_1(z)} = \frac{g_2(z) - d_1(z)}{g_1(z)} = q(z).
+\end{equation}
+
+Because $q$ is holomorphic on the closed disk $\overline{D}(0, r) \subseteq D(0, R)$, Cauchy's integral formula expands $q(z) = \sum_{k = 0}^{\infty} c_k z^k$ for $|z| < r$ with $|c_k| \le M r^{-k}$, where $M = \max\bigl(1,\, (2\pi)^{-1} \int_0^{2\pi} |q(r e^{i\theta})|\, d\theta\bigr) > 0$. Setting $b_k = \mathrm{Re}(c_k)$, we have $|b_k| \le |c_k| \le M r^{-k}$ and $\sum_{k = 0}^{\infty} b_k t^k = \mathrm{Re}(q(t))$ for all $t \in (-r, r)$. Now fix $x \in \mathbb{R}$ with $|x| < \rho = \min(\delta, \alpha) < r$. For every $t$ between $0$ and $x$, $|b_k t^k| \le M (|x| / r)^k$ with $|x| / r < 1$, so dominated convergence and the fundamental theorem of calculus applied to $F(t) = -\ln(1 - g(t)) + \ln(1 - t / \alpha)$ (which satisfies $F(0) = 0$ and $F'(t) = g'(t) / (1 - g(t)) - (\alpha - t)^{-1} = \mathrm{Re}(q(t))$ by \eqref{eq:42} and hypothesis 1) give
+\begin{equation}\label{eq:43}
+\sum_{k = 0}^{\infty} \frac{b_k}{k + 1}\, x^{k + 1} = \int_0^x \mathrm{Re}(q(t))\, dt = -\ln(1 - g(x)) + \ln(1 - x / \alpha).
+\end{equation}
+
+Adding $-\ln(1 - x / \alpha) = \sum_{k = 0}^{\infty} \frac{x^{k + 1}}{(k + 1) \alpha^{k + 1}}$ gives $-\ln(1 - g(x)) = \sum_{m = 1}^{\infty} \bigl(\frac{1}{m \alpha^m} + \frac{b_{m - 1}}{m}\bigr) x^m$ for all $|x| < \rho$. Equating coefficients of $x^m$ ($m \ge 1$) with hypothesis 3 yields $L_m / m! = (m \alpha^m)^{-1} + b_{m - 1} / m$; multiplying by $m \alpha^m$ gives
+\[
+\left|\frac{L_m}{(m - 1)! / \alpha^m} - 1\right| = |b_{m - 1}|\, \alpha^m \le \frac{M}{r^{m - 1}}\, \alpha^m = (M r) \Bigl(\frac{\alpha}{r}\Bigr)^m,
+\]
+
+proving \eqref{eq:41} with $K = M r > 0$.
+\end{proof}
+
+To bound all polynomial-exponential correction terms uniformly, note that for any $p \in \mathbb{N}$ and $a, \eta > 0$, using $m^p \le p!\, e^m$ and $(e a / \eta)^{k + 1} / k! \to 0$ as $k \to \infty$, there exists $C = C(p, a, \eta) > 0$ such that
+\begin{equation}\label{eq:44}
+\frac{m^p a^m}{(m - 1)!} \le C\, \eta^m \qquad \text{for all } m \ge 1.
+\end{equation}
+
+\subsection{Individual asymptotics and Poisson apex distribution}\label{subsec:6.3}
+
+
+\begin{proof}[Proof of Theorem 1.4]
+The bounds \eqref{eq:13} were proved in Section 6.1.
+
+\emph{Proof of \eqref{eq:14}.} Apply Lemma 6.1 to $g(z) = e^z - 1$ with $\alpha = \ln 2 \in (0.693, 0.694)$, $r = 1$, $R = 3 / 2$, and $\delta = \ln 2$. Here $g(0) = 0$, $g(\ln 2) = 1$, $g'(\ln 2) = 2 \ne 0$, and $g, g'$ preserve $\mathbb{R}$. If $|z| < 3 / 2$ and $e^z - 1 = 1$, then $e^{z - \ln 2} = 1$, so $z - \ln 2 = 2\pi i k$ for some $k \in \mathbb{Z}$; since $|\mathrm{Im}(z)| \le |z| < 3 / 2 < 2\pi$, we have $k = 0$ and $z = \ln 2$. By Theorem 1.3(1) and \eqref{eq:26}, setting $p_m = \frac{1}{4}\mathbf{1}_{m = 1} - \frac{1}{2}\mathbf{1}_{m \ge 1} - m S(m - 1, 2)\mathbf{1}_{m \ge 1} + \frac{1}{2} m(m - 1)\mathbf{1}_{m \ge 2} - \mathbf{1}_{m = 3}$ and $L_m = 4\bigl(c_s(m, m - 3)\mathbf{1}_{m \ge 5} - p_m\bigr)$, we have $\sum_{m \ge 0} L_m x^m / m! = -\ln(1 - g(x))$ for all $|x| < \ln 2$. Lemma 6.1 supplies $K_0 > 0$ with $\bigl|L_n (\ln 2)^n / (n - 1)! - 1\bigr| \le K_0 (\ln 2)^n \le K_0 (3 / 4)^n$ for all $n \ge 1$. For $n = d + 3 \ge 5$, $4 c_s(n, d) = L_n + 4 p_n$; since $2 S(n - 1, 2) \le 2^{n - 1} \le 2^n$, we have $|4 p_n| \le 16 n^2 2^n$, so $|4 p_n| (\ln 2)^n / (n - 1)! \le 16 C_1 (3 / 4)^n$ by \eqref{eq:44} with $p = 2, a = 2 \ln 2, \eta = 3 / 4$. The triangle inequality yields \eqref{eq:14} with $K_1 = K_0 + 16 C_1$.
+
+\emph{Proof of \eqref{eq:15}.} Apply Lemma 6.1 to $g(z) = u(z) + u(z)^2 + u(z)^3$ where $u(z) = e^z - 1$, with $\alpha = x_* \in (0.43417, 0.43418)$, $r = 1 / 2$, $R = 11 / 20 = 0.55$, $\delta = x_*$, and $L_m = \mathbf{1}_{m \ge 1} \sum_{k = 1}^{m} T(k, m) / k$ (using \eqref{eq:37}). We have $g(0) = 0$, $u(x_*) = u_*$, $g(x_*) = u_* + u_*^2 + u_*^3 = 1$, and $g'(x_*) = (1 + u_*)(1 + 2 u_* + 3 u_*^2) > 0$. To verify root isolation on $|z| < 11 / 20$, suppose $g(z) = 1$ and write $u = e^z - 1$. Using $u_*^3 + u_*^2 + u_* = 1$, we factor
+\begin{equation}\label{eq:45}
+0 = u^3 + u^2 + u - (u_*^3 + u_*^2 + u_*) = (u - u_*)\left[\Bigl(u + \frac{1 + u_*}{2}\Bigr)^2 + \frac{3 + 2 u_* + 3 u_*^2}{4}\right].
+\end{equation}
+
+From $|z| < 11 / 20$ we have $\mathrm{Re}(z) \le 11 / 20$, so $e^{\mathrm{Re}(z)} \le e^{11 / 20} \le \sum_{j = 0}^{3} \frac{(11 / 20)^j}{j!} + \frac{5}{96}\bigl(\frac{11}{20}\bigr)^4 < \frac{9}{5}$, and $|\sin(\mathrm{Im}(z))| \le |\mathrm{Im}(z)| \le 11 / 20$ (as $|e^{i\theta} - 1| = |\int_0^\theta i e^{it}\, dt| \le |\theta|$), whence $|\mathrm{Im}(u)| = e^{\mathrm{Re}(z)} |\sin(\mathrm{Im}(z))| \le \frac{9}{5} \cdot \frac{11}{20} = \frac{99}{100} < 1$. Writing $w = u + (1 + u_*) / 2$, we have $\mathrm{Im}(w) = \mathrm{Im}(u)$ and therefore
+\[
+\mathrm{Re}\left[w^2 + \frac{3 + 2 u_* + 3 u_*^2}{4}\right] = (\mathrm{Re}\, w)^2 - (\mathrm{Im}\, u)^2 + \frac{3 + 2 u_* + 3 u_*^2}{4} > 0 - 1 + 1 = 0,
+\]
+
+because $u_* > 1 / 2$ implies $(3 + 2 u_* + 3 u_*^2) / 4 > 19 / 16 > 1$. Hence the bracketed factor in \eqref{eq:45} cannot vanish, forcing $u = u_*$, $e^z = 1 + u_* = e^{x_*}$, and $z = x_*$ (since $|\mathrm{Im}(z)| < 11 / 20 < 2\pi$). Since $\alpha / r = 2 x_* < 0.8684 < 9 / 10$, Lemma 6.1 supplies $K_0' > 0$ with $\bigl|L_m x_*^m / (m - 1)! - 1\bigr| \le K_0' (9 / 10)^m$ for all $m \ge 1$. For $m = d + 3 \ge 5$, equation \eqref{eq:9} gives $4 c_0(m) = L_m + 4(Q_+(m) - Q_-(m))$, and bounding every Stirling term via $k! S(j, k) = M(j; 0, k) \le k^j \le 5^m$ ($1 \le k \le 5$, $j \le m$) gives $0 \le Q_+(m) \le 10 m^3 5^m$ and $0 \le Q_-(m) \le 20 m^3 5^m$, so $|4(Q_+(m) - Q_-(m))| \le 80 m^3 5^m$. Applying \eqref{eq:44} with $p = 3, a = 5 x_*, \eta = 9 / 10$ proves \eqref{eq:15} with $K_2 = K_0' + 80 C_2$.
+
+\emph{Proof of \eqref{eq:16}.} Fix $d \ge 5$ and set $n = d + 3 \ge 8$, $A_m = (m - 1)! / (4 x_*^m)$, $\varepsilon_m = c_0(m) / A_m - 1$ (so $|\varepsilon_m| \le K_2 (9 / 10)^m$ for $m \ge 5$), and $w_z = x_*^z / z!$. Since $\binom{n}{z} A_{n - z} / A_n = w_z \cdot \frac{n}{n - z}$ and $\frac{n}{n - z} = 1 + \frac{z}{n} + \frac{z^2}{n(n - z)}$, dividing \eqref{eq:10} by $A_n$ and using $\sum_{z = 0}^{\infty} w_z = e^{x_*} = 1 + u_*$ and $\sum_{z = 0}^{\infty} z w_z = x_* e^{x_*} = x_*(1 + u_*)$ yields
+\begin{equation}\label{eq:46}
+\begin{aligned}
+\frac{c(n, d)}{A_n} - (1 + u_*)\Bigl(1 + \frac{x_*}{n}\Bigr) &= -\sum_{z = d - 1}^{\infty} w_z - \frac{1}{n}\sum_{z = d - 1}^{\infty} z w_z \\
+&\quad + \sum_{z = 0}^{d - 2} w_z \frac{z^2}{n(n - z)} + \sum_{z = 0}^{d - 2} w_z \frac{n}{n - z}\, \varepsilon_{n - z}.
+\end{aligned}
+\end{equation}
+
+Set $M_p = \sum_{z = 0}^{\infty} z^p w_z < \infty$ ($p \in \{2, 3\}$). Because $d \ge 5$ implies $d - 1 = n - 4 \ge n / 2$, every $z \ge d - 1$ satisfies $1 \le 4 z^2 / n^2$, so the first two tail sums are bounded by $4 M_2 / n^2$ and $\frac{1}{n} \cdot 4 M_3 / n^2 \le 4 M_3 / n^2$. In the third sum, if $2z \le n$ then $n - z \ge n / 2$ gives $z^2 / (n(n - z)) \le 2 z^2 / n^2$, while if $2z > n$ then $n - z \ge 1$ and $n < 2z$ give $z^2 / (n(n - z)) \le z^2 / n \le 2 z^3 / n^2$; hence the third sum is at most $(2 M_2 + 2 M_3) / n^2$. In the fourth sum, $n / (n - z) \le n$ and $|\varepsilon_{n - z}| \le K_2 (9 / 10)^n (10 / 9)^z$, giving total absolute value at most $K_2 n (9 / 10)^n e^{(10 / 9) x_*} \le K_2 C_g e^{(10 / 9) x_*} / n^2$ where $C_g = \sup_{m \ge 1} m^3 (9 / 10)^m < \infty$. Dividing \eqref{eq:46} by $1 + u_* > 1$ proves \eqref{eq:16} for all $d \ge 5$, and taking the maximum with the three finite values at $d = 2, 3, 4$ extends (16) to all $d \ge 2$.
+
+\emph{Proof of \eqref{eq:17}.} In particular, \eqref{eq:16} gives $\lim_{d \to \infty} c(d + 3, d) / \bigl((1 + u_*) A_{d + 3}\bigr) = 1$. For any fixed $z \ge 0$ and every $d \ge z + 2$, Corollary 4.5(2) gives
+\begin{equation}\label{eq:47}
+\frac{c^{(z)}(d + 3, d)}{c(d + 3, d)} = \frac{1}{1 + u_*} \frac{x_*^z}{z!} \cdot \frac{d + 3}{d + 3 - z} \cdot \frac{c_0(d + 3 - z) / A_{d + 3 - z}}{c(d + 3, d) / \bigl((1 + u_*) A_{d + 3}\bigr)}.
+\end{equation}
+
+As $d \to \infty$, $(d + 3) / (d + 3 - z) \to 1$, the numerator factor tends to $1$ by \eqref{eq:15}, and the denominator factor tends to $1$ by \eqref{eq:16}. Since $(1 + u_*)^{-1} = e^{-x_*} = C_*$, this proves \eqref{eq:17}.
+\end{proof}
+
+\subsection{Second-order simplicial proportion and numerical comparison}\label{subsec:6.4}
+
+
+\begin{proof}[Proof of Theorem 1.5]
+Set $N = d + 3$, $A_{s, d} = (d + 2)! / \bigl(4 (\ln 2)^N\bigr)$, and $A_{c, d} = \frac{1 + u_*}{4} (d + 2)! / x_*^N$, so that $A_{s, d} / A_{c, d} = (1 + u_*)^{-1} (x_* / \ln 2)^N = C_* \rho_*^N$. Writing $c_s(N, d) / A_{s, d} = 1 + a_d$ and $c(N, d) / A_{c, d} = 1 + x_* / N + b_d$, equations \eqref{eq:14} and \eqref{eq:16} give $|a_d| \le K_1 (3 / 4)^N \le K_1 C' / N^2$ (with $C' = \sup_{m \ge 1} m^2 (3 / 4)^m < \infty$) and $|b_d| \le K_3 / N^2$ for all $d \ge 2$. For $d \ge D_0 = \lceil \sqrt{2 K_3} \rceil + 2$, we have $N > \sqrt{2 K_3}$, so $|b_d| \le 1 / 2$ and $1 + x_* / N + b_d \ge 1 / 2 > 0$ (which also ensures $c(N, d) > 0$). Using $0 < x_* / N < 1$, we obtain
+\begin{equation}\label{eq:48}
+\begin{aligned}
+\left|\frac{c_s(N, d) / c(N, d)}{C_* \rho_*^N} - \Bigl(1 - \frac{x_*}{N}\Bigr)\right| &= \left|\frac{a_d - b_d + (x_* / N)^2 + (x_* / N) b_d}{1 + x_* / N + b_d}\right| \\
+&\le 2\,\frac{K_1 C' + K_3 + 1 + K_3}{N^2} = \frac{2(K_1 C' + 2 K_3 + 1)}{(d + 3)^2}.
+\end{aligned}
+\end{equation}
+
+Taking the maximum of $2(K_1 C' + 2 K_3 + 1)$ with the finitely many rescaled errors for $2 \le d < D_0$ proves \eqref{eq:18} for all $d \ge 2$.
+
+Let $R_d = \frac{c_s(d + 3, d) / c(d + 3, d)}{C_* \rho_*^{d + 3}}$. Since $x_* / (d + 3) \to 0$ and $K / (d + 3)^2 \to 0$, \eqref{eq:18} yields $\lim_{d \to \infty} R_d = 1$. In particular, for all sufficiently large $d$, $R_d > 0$ and hence $q_d = c_s(d + 3, d) / c(d + 3, d) = R_d C_* \rho_*^{d + 3} > 0$, so
+\[
+\frac{\ln q_d}{d} = \frac{\ln R_d + \ln C_* + 3 \ln \rho_*}{d} + \ln \rho_* \longrightarrow \ln \rho_* \qquad (d \to \infty).
+\]
+
+Exponentiating yields $\lim_{d \to \infty} q_d^{1 / d} = \rho_*$, completing \eqref{eq:19}. Finally, since $0 < \rho_* < 0.62639 < 1$ by \eqref{eq:13}, $C_* \rho_*^{d + 3} \to 0$ and $q_d = R_d \cdot C_* \rho_*^{d + 3} \to 1 \cdot 0 = 0$, establishing \eqref{eq:20}.
+\end{proof}
+
+Table 1 displays the exact values of $c_s(d + 3, d)$, $c_0(d + 3)$, and $c(d + 3, d)$ for $2 \le d \le 12$ ($5 \le n \le 15$) computed from \eqref{eq:8}--\eqref{eq:10}, together with the simplicial proportion $q_d = c_s(d + 3, d) / c(d + 3, d)$, the first-order normalized ratio $R_d = q_d / (C_* \rho_*^{d + 3})$, and the second-order normalized ratio $R_d^{(2)} = q_d / \bigl(C_* \rho_*^{d + 3} (1 - x_* / (d + 3))\bigr)$. By $d = 12$ ($n = 15$), the second-order expansion \eqref{eq:18} already matches the exact proportion to within $0.22\%$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact labelled counts $c_s(d + 3, d)$, $c_0(d + 3)$, and $c(d + 3, d)$ for $2 \le d \le 12$, simplicial proportion $q_d = c_s / c$, and first- and second-order asymptotic ratios $R_d$ and $R_d^{(2)}$ (rounded to six decimal places).}\label{tab:1}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & $n$ & $c_s(n, d)$ & $c_0(n)$ & $c(n, d)$ & $q_d$ & $R_d$ & $R_d^{(2)}$ \\
+\midrule
+2 & 5 & 12 & 12 & 12 & 1.000000 & 16.008955 & 17.531284 \\
+3 & 6 & 195 & 1155 & 1227 & 0.158924 & 4.061754 & 4.378601 \\
+4 & 7 & 2145 & 36270 & 44607 & 0.048087 & 1.962043 & 2.091786 \\
+5 & 8 & 23170 & 820225 & 1143397 & 0.020264 & 1.320000 & 1.395750 \\
+6 & 9 & 271810 & 17238592 & 26024869 & 0.010444 & 1.086131 & 1.141184 \\
+7 & 10 & 3541125 & 374059455 & 587953474 & 0.006023 & 0.999918 & 1.045303 \\
+8 & 11 & 51118215 & 8736067290 & 13946689234 & 0.003665 & 0.971474 & 1.011395 \\
+9 & 12 & 811304076 & 222150496821 & 355899532510 & 0.002280 & 0.964592 & 1.000802 \\
+10 & 13 & 14045757264 & 6145230769788 & 9835026940810 & 0.001428 & 0.964756 & 0.998091 \\
+11 & 14 & 263429116951 & 184032627749971 & 293873018513717 & 0.000896 & 0.966747 & 0.997688 \\
+12 & 15 & 5320671362461 & 5934346094584726 & 9454303046624897 & 0.000563 & 0.968961 & 0.997843 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+
+Table 2 illustrates the convergence in Theorem 1.4, equation \eqref{eq:17}, of the pyramid-apex distribution $p_d(z) = c^{(z)}(d + 3, d) / c(d + 3, d)$ and mean apex count $\mathbb{E}_d[Z] = \sum_{z = 0}^{d - 2} z\, p_d(z)$ to $\mathrm{Poisson}(x_*)$ with mean $x_* \approx 0.434175$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact pyramid-apex probabilities $p_d(z) = c^{(z)}(d + 3, d) / c(d + 3, d)$ ($0 \le z \le 4$) and expected apex count $\mathbb{E}_d[Z]$ versus the limiting $\mathrm{Poisson}(x_*)$ distribution (rounded to six decimal places).}\label{tab:2}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & $n$ & $p_d(0)$ & $p_d(1)$ & $p_d(2)$ & $p_d(3)$ & $p_d(4)$ & $\mathbb{E}_d[Z]$ \\
+\midrule
+2 & 5 & 1.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 \\
+3 & 6 & 0.941320 & 0.058680 & 0.000000 & 0.000000 & 0.000000 & 0.058680 \\
+4 & 7 & 0.813101 & 0.181250 & 0.005649 & 0.000000 & 0.000000 & 0.192548 \\
+5 & 8 & 0.717358 & 0.253770 & 0.028284 & 0.000588 & 0.000000 & 0.312102 \\
+8 & 11 & 0.626390 & 0.295027 & 0.067982 & 0.009704 & 0.000858 & 0.463729 \\
+12 & 15 & 0.627687 & 0.291982 & 0.068249 & 0.010691 & 0.001261 & 0.466253 \\
+20 & 23 & 0.635002 & 0.288234 & 0.065552 & 0.009961 & 0.001138 & 0.454347 \\
+50 & 53 & 0.642389 & 0.284273 & 0.062922 & 0.009289 & 0.001029 & 0.442598 \\
+$\infty$ & $\infty$ & 0.647799 & 0.281258 & 0.061058 & 0.008837 & 0.000959 & 0.434175 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+
+\section{Formal Verification}\label{sec:7}
+
+All definitions and theorems of Sections~\ref{sec:1}--\ref{sec:6} have been formally verified in Lean~4 with Mathlib in \texttt{Mathoverflow352267.lean} (within namespace \texttt{Mathoverflow352267}), relying solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}:
+{\raggedright
+\begin{itemize}
+\item \textbf{Polytope, face, simplicial, and pyramid-apex definitions:} \texttt{Is\allowbreak{}Labelled\allowbreak{}Polytope} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L49}{\texttt{\#L49}}), \texttt{IsPolytopeFace} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L56}{\texttt{\#L56}}), \texttt{faceLattice} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L61}{\texttt{\#L61}}), \texttt{IsPolytopeFacet} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L65}{\texttt{\#L65}}), \texttt{Is\allowbreak{}Simplicial\allowbreak{}Polytope} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L70}{\texttt{\#L70}}), \texttt{labelled\allowbreak{}Polytope\allowbreak{}Types} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L76}{\texttt{\#L76}}), \texttt{labelled\allowbreak{}Simplicial\allowbreak{}Types} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L82}{\texttt{\#L82}}), \texttt{c} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L89}{\texttt{\#L89}}), \texttt{cs} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L94}{\texttt{\#L94}}), \texttt{IsPyramidApex} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L99}{\texttt{\#L99}}), \texttt{apexSet} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L103}{\texttt{\#L103}}), \texttt{Is\allowbreak{}Apex\allowbreak{}Free\allowbreak{}Polytope} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L108}{\texttt{\#L108}}), \texttt{labelled\allowbreak{}Polytope\allowbreak{}Types\allowbreak{}With\allowbreak{}Apex\allowbreak{}Count} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L113}{\texttt{\#L113}}), \texttt{cWithApexCount} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L119}{\texttt{\#L119}}), and \texttt{cApexFree} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L124}{\texttt{\#L124}}).
+\item \textbf{Standard Gale diagrams, closed-form formulas, EGFs, and asymptotic constants:} \texttt{Is\allowbreak{}Standard\allowbreak{}Gale\allowbreak{}Diagram} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L131}{\texttt{\#L131}}), \texttt{Is\allowbreak{}Simplicial\allowbreak{}Gale\allowbreak{}Diagram} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L142}{\texttt{\#L142}}), \texttt{DihedralGaleEquiv} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L148}{\texttt{\#L148}}), \texttt{standardGaleCount} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L154}{\texttt{\#L154}}), \texttt{stirlingSecond} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L159}{\texttt{\#L159}}), \texttt{simplicial\allowbreak{}Corank\allowbreak{}Three\allowbreak{}Formula} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L166}{\texttt{\#L166}}), \texttt{simplicial\allowbreak{}Corank\allowbreak{}Three\allowbreak{}EGF} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L173}{\texttt{\#L173}}), \texttt{tribonacci\allowbreak{}Block\allowbreak{}Coeff} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L180}{\texttt{\#L180}}), \texttt{apex\allowbreak{}Free\allowbreak{}Corank\allowbreak{}Three\allowbreak{}Formula} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L189}{\texttt{\#L189}}), \texttt{general\allowbreak{}Corank\allowbreak{}Three\allowbreak{}Formula} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L199}{\texttt{\#L199}}), \texttt{gale\allowbreak{}Small\allowbreak{}Correction} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L204}{\texttt{\#L204}}), \texttt{apex\allowbreak{}Free\allowbreak{}Corank\allowbreak{}Three\allowbreak{}EGF} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L213}{\texttt{\#L213}}), \texttt{general\allowbreak{}Corank\allowbreak{}Three\allowbreak{}EGF} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L219}{\texttt{\#L219}}), \texttt{invTribonacci} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L224}{\texttt{\#L224}}), \texttt{galeSingularity} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L229}{\texttt{\#L229}}), \texttt{simplicial\allowbreak{}Ratio\allowbreak{}Base} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L234}{\texttt{\#L234}}), and \texttt{simplicial\allowbreak{}Ratio\allowbreak{}Prefactor} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L240}{\texttt{\#L240}}).
+\item \textbf{Simpliciality, pyramid decomposition, and baseline regimes (Propositions 2.1 and 2.3 and Theorem 1.1):} \texttt{simplicial\_\allowbreak{}iff\_\allowbreak{}facet\_\allowbreak{}card} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8291}{\texttt{\#L8291}}), \texttt{pyramid\_\allowbreak{}apex\_\allowbreak{}decomposition} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8298}{\texttt{\#L8298}}), \texttt{corank\_\allowbreak{}one\_\allowbreak{}and\_\allowbreak{}fixed\_\allowbreak{}dim\_\allowbreak{}two} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8313}{\texttt{\#L8313}}), and \texttt{corank\_\allowbreak{}two\_\allowbreak{}exact\_\allowbreak{}and\_\allowbreak{}asymptotic} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8326}{\texttt{\#L8326}}).
+\item \textbf{Corank-three Gale reduction, exact formulas, EGFs, and low-dimensional values (Theorems 1.2 and 1.3):} \texttt{corank\_\allowbreak{}three\_\allowbreak{}standard\_\allowbreak{}gale\_\allowbreak{}reduction} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8341}{\texttt{\#L8341}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}simplicial\_\allowbreak{}exact\_\allowbreak{}and\_\allowbreak{}egf} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8360}{\texttt{\#L8360}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}apex\_\allowbreak{}free\_\allowbreak{}exact\_\allowbreak{}and\_\allowbreak{}egf} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8370}{\texttt{\#L8370}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}general\_\allowbreak{}exact\_\allowbreak{}and\_\allowbreak{}egf} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8382}{\texttt{\#L8382}}), and \texttt{corank\_\allowbreak{}three\_\allowbreak{}small\_\allowbreak{}dimensions} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8392}{\texttt{\#L8392}}).
+\item \textbf{Constant bounds, asymptotics, Poisson apex law, and diagonal limit resolution (Theorems 1.4 and 1.5):} \texttt{asymptotic\_\allowbreak{}constants\_\allowbreak{}and\_\allowbreak{}bounds} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8402}{\texttt{\#L8402}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}simplicial\_\allowbreak{}and\_\allowbreak{}general\_\allowbreak{}asymptotics} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8416}{\texttt{\#L8416}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}poisson\_\allowbreak{}apex\_\allowbreak{}distribution} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8432}{\texttt{\#L8432}}), \texttt{corank\_\allowbreak{}three\_\allowbreak{}proportion\_\allowbreak{}second\_\allowbreak{}order\_\allowbreak{}asymptotic} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8439}{\texttt{\#L8439}}), and \texttt{corank\_\allowbreak{}three\_\allowbreak{}proportion\_\allowbreak{}tendsto\_\allowbreak{}zero} (\href{https://github.com/shubhamphal/mathoverflow-352267/blob/main/Mathoverflow352267.lean#L8456}{\texttt{\#L8456}}).
+\end{itemize}
+}
+
+\begin{thebibliography}{18}
+
+\bibitem{Alo86}
+N.~Alon, \emph{The number of polytopes, configurations and real matroids}, Mathematika \textbf{33} (1986), no.~1, 62--71, \url{https://doi.org/10.1112/S0025579300013875}.
+
+\bibitem{AM73}
+A.~Altshuler and P.~McMullen, \emph{The number of simplicial neighbourly $d$-polytopes with $d + 3$ vertices}, Mathematika \textbf{20} (1973), no.~2, 263--266, \url{https://doi.org/10.1112/S0025579300004873}.
+
+\bibitem{BGW02}
+E.~A. Bender, Z.~Gao, and N.~C. Wormald, \emph{The number of labeled $2$-connected planar graphs}, Electron.\ J.\ Combin.\ \textbf{9} (2002), no.~1, Research Paper R43, 1--13, \url{https://doi.org/10.37236/1659}.
+
+\bibitem{BD73}
+D.~Britton and J.~D. Dunitz, \emph{A complete catalogue of polyhedra with eight or fewer vertices}, Acta Crystallogr.\ Sect.~A \textbf{29} (1973), no.~4, 362--371, \url{https://doi.org/10.1107/S0567739473000963}.
+
+\bibitem{FS09}
+P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge Univ.\ Press, Cambridge, 2009, \url{https://doi.org/10.1017/CBO9780511801655}.
+
+\bibitem{Fus06}
+\'E.~Fusy, \emph{Counting $d$-polytopes with $d + 3$ vertices}, Electron.\ J.\ Combin.\ \textbf{13} (2006), no.~1, Research Paper R23, 1--25, \url{https://doi.org/10.37236/1049}.
+
+\bibitem{GN09}
+O.~Gim\'enez and M.~Noy, \emph{Asymptotic enumeration and limit laws of planar graphs}, J.~Amer.\ Math.\ Soc.\ \textbf{22} (2009), no.~2, 309--329, \url{https://doi.org/10.1090/S0894-0347-08-00624-3}.
+
+\bibitem{GP86}
+J.~E. Goodman and R.~Pollack, \emph{Upper bounds for configurations and polytopes in $\mathbb{R}^d$}, Discrete Comput.\ Geom.\ \textbf{1} (1986), no.~3, 219--227, \url{https://doi.org/10.1007/BF02187696}.
+
+\bibitem{Gru03}
+B.~Gr\"unbaum, \emph{Convex Polytopes}, 2nd ed., Grad.\ Texts in Math., vol.~221, Springer-Verlag, New York, 2003, \url{https://doi.org/10.1007/978-1-4613-0019-9}.
+
+\bibitem{Llo70}
+E.~K. Lloyd, \emph{The number of $d$-polytopes with $d + 3$ vertices}, Mathematika \textbf{17} (1970), no.~1, 120--132, \url{https://doi.org/10.1112/S0025579300002795}.
+
+\bibitem{Man72}
+P.~Mani, \emph{Spheres with few vertices}, J.~Combin.\ Theory Ser.~A \textbf{13} (1972), no.~3, 346--352, \url{https://doi.org/10.1016/0097-3165(72)90068-4}.
+
+\bibitem{McM74}
+P.~McMullen, \emph{The number of neighbourly $d$-polytopes with $d + 3$ vertices}, Mathematika \textbf{21} (1974), no.~1, 26--31, \url{https://doi.org/10.1112/S002557930000574X}.
+
+\bibitem{Pad13}
+A.~Padrol, \emph{Many neighborly polytopes and oriented matroids}, Discrete Comput.\ Geom.\ \textbf{50} (2013), no.~4, 865--902, \url{https://doi.org/10.1007/s00454-013-9544-7}.
+
+\bibitem{PV20}
+G.~Pineda-Villavicencio, \emph{On the proportion of simplicial $d$-polytopes on $n$-vertices}, MathOverflow question 352267, 2020, \url{https://mathoverflow.net/questions/352267}.
+
+\bibitem{PV24}
+G.~Pineda-Villavicencio, \emph{Polytopes and Graphs}, Cambridge Stud.\ Adv.\ Math., vol.~211, Cambridge Univ.\ Press, Cambridge, 2024, \url{https://doi.org/10.1017/9781009257794}.
+
+\bibitem{Tut62}
+W.~T. Tutte, \emph{A census of planar triangulations}, Canad.\ J.\ Math.\ \textbf{14} (1962), 21--38, \url{https://doi.org/10.4153/CJM-1962-002-9}.
+
+\bibitem{Tut63}
+W.~T. Tutte, \emph{A census of planar maps}, Canad.\ J.\ Math.\ \textbf{15} (1963), 249--271, \url{https://doi.org/10.4153/CJM-1963-029-X}.
+
+\bibitem{Zie95}
+G.~M. Ziegler, \emph{Lectures on Polytopes}, Grad.\ Texts in Math., vol.~152, Springer-Verlag, New York, 1995, \url{https://doi.org/10.1007/978-1-4613-8431-1}.
+
+\end{thebibliography}
+
+\end{document}

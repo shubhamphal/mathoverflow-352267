@@ -1,0 +1,277 @@
+version: "v0.4"
+
+project:
+  name: mathoverflow-352267
+  description: >-
+    Lean 4 formalization resolving the diagonal limit question in MathOverflow
+    question 352267 (posed by Guillermo Pineda-Villavicencio, with
+    full-dimensionality clarified in discussion with M. Winter) for the
+    proportion c_s(n, d) / c(n, d) of combinatorial types of simplicial
+    d-polytopes among all full-dimensional convex d-polytopes on n labelled
+    vertices along n = d + 3, together with exact labelled enumeration and
+    asymptotic laws for n = d + 1, fixed d = 2, and n = d + 2. Using affine
+    Gale duality, pyramid apex decomposition, dihedral rigidity of contracted
+    two-dimensional standard Gale diagrams (free D_{2r}-orbits of size 4r), a
+    twisted three-state diameter transfer matrix with finite-diameter
+    half-plane corrections for r in {2, 3, 4}, and complex singularity
+    subtraction with Cauchy coefficient bounds, derives closed-form integer
+    formulas and convergent exponential generating functions for c_s(d + 3, d),
+    apex-free c_0(d + 3), and c(d + 3, d), exponential-error asymptotics and a
+    limiting Poisson(x_*) pyramid-apex law governed by the inverse-Tribonacci
+    root u_* of u^3 + u^2 + u = 1 and x_* = log (1 + u_*), the second-order
+    proportion law C_* * rho_*^(d + 3) * (1 - x_* / (d + 3) + O((d + 3)^(-2)))
+    with rho_* = x_* / log 2 and C_* = 1 / (1 + u_*), and
+    lim_{d -> infty} c_s(d + 3, d) / c(d + 3, d) = 0.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.CO
+    - math.MG
+  msc2020:
+    - "05A15"
+    - "05A16"
+    - "52B05"
+    - "52B11"
+    - "52B35"
+
+sources:
+  - type: original-proof
+    title: "Exact Enumeration and Asymptotic Proportion of Simplicial d-Polytopes on d + 3 Labelled Vertices"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/mathoverflow_352267.pdf"
+    relationship: other
+    note: >-
+      Companion exposition bundled at paper/mathoverflow_352267.tex and
+      paper/mathoverflow_352267.pdf with line-anchored correspondence to
+      Mathoverflow352267.lean.
+    license: Apache-2.0
+    author_endorsement: participated
+  - type: forum
+    title: "On the proportion of simplicial d-polytopes on n-vertices"
+    authors:
+      - Guillermo Pineda-Villavicencio
+    id: "https://mathoverflow.net/questions/352267"
+    location: "https://mathoverflow.net/questions/352267"
+    relationship: background
+    note: >-
+      MathOverflow question 352267 (asked February 9, 2020; edited February 9,
+      2020, following a clarifying comment by M. Winter on full-dimensionality
+      and vertex growth n = g(d)), asking for estimates of lim_{n -> infty}
+      c_s(n, d) / c(n, d) for fixed d and lim_{d -> infty} c_s(n, d) / c(n, d)
+      along n = g(d), specifically n = d + 3, for labelled d-polytopes; the
+      present formalization resolves n = d + 3 together with n = d + 1, fixed
+      d = 2, and n = d + 2.
+    author_endorsement: not-contacted
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 14 exported
+    theorems against Challenge.lean.
+
+alignment:
+  namespace: Mathoverflow352267
+  entrypoints:
+    - Mathoverflow352267.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: Mathoverflow352267.IsLabelledPolytope
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L49. A configuration x : Fin n -> Fin d -> R realizes a full-dimensional convex d-polytope on n labelled vertices if its affine span is all of Fin d -> R, its points are pairwise distinct, and no point lies in the convex hull of the remaining points."
+    - lean: Mathoverflow352267.IsPolytopeFace
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L56. A vertex subset F : Finset (Fin n) is a face of the polytope realized by x if some linear functional obeys the upper bound alpha on every vertex and attains alpha precisely on F (the zero functional gives both the empty face and the improper face Finset.univ)."
+    - lean: Mathoverflow352267.faceLattice
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L61. The labelled combinatorial type (vertex-face incidence system) of x."
+    - lean: Mathoverflow352267.IsPolytopeFacet
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L65. A facet of x is an inclusion-maximal proper face of x."
+    - lean: Mathoverflow352267.IsSimplicialPolytope
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L70. A realized labelled polytope x is simplicial if every proper face is affinely independent."
+    - lean: Mathoverflow352267.labelledPolytopeTypes
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L76. The set of all combinatorial types of full-dimensional convex d-polytopes on n labelled vertices."
+    - lean: Mathoverflow352267.labelledSimplicialTypes
+      source: "paper/mathoverflow_352267.pdf (Section 2.1)"
+      note: "Mathoverflow352267.lean:L82. The set of all combinatorial types of simplicial full-dimensional convex d-polytopes on n labelled vertices."
+    - lean: Mathoverflow352267.c
+      source: "paper/mathoverflow_352267.pdf (Sections 1.1 and 2.1)"
+      note: "Mathoverflow352267.lean:L89. The number c(n, d) of combinatorial types of full-dimensional convex d-polytopes on n labelled vertices."
+    - lean: Mathoverflow352267.cs
+      source: "paper/mathoverflow_352267.pdf (Sections 1.1 and 2.1)"
+      note: "Mathoverflow352267.lean:L94. The number c_s(n, d) of combinatorial types of simplicial full-dimensional convex d-polytopes on n labelled vertices."
+    - lean: Mathoverflow352267.IsPyramidApex
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L99. A vertex i : Fin n is a pyramid apex of x if the complementary vertex subset Finset.univ.erase i is a face of x."
+    - lean: Mathoverflow352267.apexSet
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L103. The set of pyramid apices of a labelled combinatorial type L."
+    - lean: Mathoverflow352267.IsApexFreePolytope
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L108. A realized labelled polytope x is apex-free (not a pyramid over any proper face) if no vertex is a pyramid apex."
+    - lean: Mathoverflow352267.labelledPolytopeTypesWithApexCount
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L113. The set of combinatorial types of full-dimensional d-polytopes on n labelled vertices having exactly z pyramid apices."
+    - lean: Mathoverflow352267.cWithApexCount
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L119. The number of combinatorial types of full-dimensional d-polytopes on n labelled vertices with exactly z pyramid apices."
+    - lean: Mathoverflow352267.cApexFree
+      source: "paper/mathoverflow_352267.pdf (Sections 1.2 and 2.3)"
+      note: "Mathoverflow352267.lean:L124. The number c_0(d + 3) of combinatorial types of apex-free full-dimensional d-polytopes on d + 3 labelled vertices (indexed by d via cApexFree (d + 3) d)."
+    - lean: Mathoverflow352267.IsStandardGaleDiagram
+      source: "paper/mathoverflow_352267.pdf (Section 4.1, Definition 4.1)"
+      note: "Mathoverflow352267.lean:L131. A ray partition B : ZMod (2 * r) -> Finset (Fin m) is a contracted two-dimensional standard Gale diagram on m labelled vertices with r diameters if r >= 2, the sets B j partition Fin m, every diameter {j, j + r} is occupied, no two cyclically adjacent rays j, j + 1 are both empty, and every open semicircle {j + 1, ..., j + r - 1} carries at least two labels."
+    - lean: Mathoverflow352267.IsSimplicialGaleDiagram
+      source: "paper/mathoverflow_352267.pdf (Section 4.1, Definition 4.1)"
+      note: "Mathoverflow352267.lean:L142. A contracted two-dimensional standard Gale diagram is simplicial if no diameter carries labels on both opposite rays."
+    - lean: Mathoverflow352267.DihedralGaleEquiv
+      source: "paper/mathoverflow_352267.pdf (Section 4.1, Definition 4.1)"
+      note: "Mathoverflow352267.lean:L148. Two ray partitions indexed by ZMod (2 * r) are dihedrally equivalent if they lie in the same orbit of the dihedral group D_{2r} of order 4 r generated by rotations and reflections."
+    - lean: Mathoverflow352267.standardGaleCount
+      source: "paper/mathoverflow_352267.pdf (Section 4.1, Definition 4.1)"
+      note: "Mathoverflow352267.lean:L154. The number of labelled contracted two-dimensional standard Gale diagrams on Fin m with r diameters (prior to quotienting by the free D_{2r}-action of size 4 r)."
+    - lean: Mathoverflow352267.stirlingSecond
+      source: "paper/mathoverflow_352267.pdf (Section 1.2)"
+      note: "Mathoverflow352267.lean:L159. Stirling numbers of the second kind S(n, k), counting partitions of an n-element set into k nonempty blocks."
+    - lean: Mathoverflow352267.simplicialCorankThreeFormula
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.2(1), eq. (8))"
+      note: "Mathoverflow352267.lean:L166. Explicit closed-form integer formula for c_s(n, n - 3) (n >= 5)."
+    - lean: Mathoverflow352267.simplicialCorankThreeEGF
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.3(1), eq. (11))"
+      note: "Mathoverflow352267.lean:L173. Closed-form exponential generating function of c_s(n, n - 3) (n >= 5), defined for |x| < log 2."
+    - lean: Mathoverflow352267.tribonacciBlockCoeff
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (4))"
+      note: "Mathoverflow352267.lean:L180. Exponential generating coefficients m! * [x^m] (u + u^2 + u^3)^k for u = exp x - 1, counting ordered k-tuples of nonempty blocks of types u, u^2, and u^3 on m labels."
+    - lean: Mathoverflow352267.apexFreeCorankThreeFormula
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.2(2), eq. (9))"
+      note: "Mathoverflow352267.lean:L189. Explicit closed-form integer formula for the apex-free count c_0(m) = cApexFree m (m - 3) (m >= 5)."
+    - lean: Mathoverflow352267.generalCorankThreeFormula
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.2(3), eq. (10))"
+      note: "Mathoverflow352267.lean:L199. Explicit closed-form integer formula for c(n, n - 3) (n >= 5) obtained by binomial convolution of apexFreeCorankThreeFormula over all pyramid-apex sets of size 0 <= z <= n - 5."
+    - lean: Mathoverflow352267.galeSmallCorrection
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (5), and Section 5.4, Lemma 5.3)"
+      note: "Mathoverflow352267.lean:L204. The entire 13-term correction polynomial in (x, exp x - 1) accounting for the r = 1 trace term and the exact half-plane vertex constraint at r in {2, 3, 4}."
+    - lean: Mathoverflow352267.apexFreeCorankThreeEGF
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.3(2), eq. (12))"
+      note: "Mathoverflow352267.lean:L213. Closed-form exponential generating function of the apex-free count c_0(m) (m >= 5), convergent on |x| < log (1 + u_*)."
+    - lean: Mathoverflow352267.generalCorankThreeEGF
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.3(2), eq. (12))"
+      note: "Mathoverflow352267.lean:L219. Closed-form exponential generating function exp x * C_0(x) of c(n, n - 3) (n >= 5), convergent on |x| < log (1 + u_*)."
+    - lean: Mathoverflow352267.invTribonacci
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (6))"
+      note: "Mathoverflow352267.lean:L224. The inverse Tribonacci constant u_* approx 0.543689012692, characterized as the unique real root of u^3 + u^2 + u = 1."
+    - lean: Mathoverflow352267.galeSingularity
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (7))"
+      note: "Mathoverflow352267.lean:L229. The dominant exponential generating function singularity x_* = log (1 + u_*) of labelled (d + 3)-vertex d-polytopes (x_* approx 0.434175014665)."
+    - lean: Mathoverflow352267.simplicialRatioBase
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (7))"
+      note: "Mathoverflow352267.lean:L234. The exponential decay base rho_* = log (1 + u_*) / log 2 of the simplicial proportion c_s(d + 3, d) / c(d + 3, d) (rho_* approx 0.626382140536)."
+    - lean: Mathoverflow352267.simplicialRatioPrefactor
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, eq. (7))"
+      note: "Mathoverflow352267.lean:L240. The leading constant prefactor C_* = 1 / (1 + u_*) of the simplicial proportion c_s(d + 3, d) / c(d + 3, d) (C_* approx 0.647798871261), also equal to the asymptotic proportion of apex-free (d + 3)-vertex d-polytopes."
+  statements:
+    - lean: Mathoverflow352267.simplicial_iff_facet_card
+      source: "paper/mathoverflow_352267.pdf (Section 2.1, Proposition 2.1)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8291. A full-dimensional convex d-polytope on n labelled vertices is simplicial (every proper face is affinely independent) if and only if every facet contains exactly d vertices."
+    - lean: Mathoverflow352267.pyramid_apex_decomposition
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.1, eq. (1), and Section 2.3, Proposition 2.3)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8298. Pyramid-apex characterization and binomial decomposition of labelled combinatorial types by pyramid-apex count z."
+    - lean: Mathoverflow352267.corank_one_and_fixed_dim_two
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.1(1)-(2), and Section 3.1)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8313. Exact labelled counts and limiting simplicial proportion 1 in corank 1 (n = d + 1, simplices) and in fixed dimension d = 2 (c_s(n, 2) = c(n, 2) = (n - 1)! / 2 for n >= 3)."
+    - lean: Mathoverflow352267.corank_two_exact_and_asymptotic
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.1(3), eqs. (2)-(3), and Section 3.2)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8326. Exact closed-form labelled counts for (d + 2)-vertex d-polytopes (d >= 2) and the sharp exponential asymptotic c_s(d + 2, d) / c(d + 2, d) ~ (4 / 9) * (2 / 3)^d -> 0."
+    - lean: Mathoverflow352267.corank_three_standard_gale_reduction
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.2, and Sections 4.2-4.3, Theorem 4.4 and Corollary 4.5)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8341. Reduction of labelled (d + 3)-vertex d-polytopes (d >= 2) to free D_{2r}-orbits (each of cardinality 4 * r) of contracted two-dimensional standard Gale diagrams, together with the simplicial restriction and the pyramid-apex binomial convolution."
+    - lean: Mathoverflow352267.corank_three_simplicial_exact_and_egf
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorems 1.2(1) and 1.3(1), eqs. (8) and (11), and Section 5.2)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8360. Exact closed-form Stirling sum and exponential generating function simplicialCorankThreeEGF for labelled simplicial (d + 3)-vertex d-polytopes c_s(d + 3, d) (d >= 2)."
+    - lean: Mathoverflow352267.corank_three_apex_free_exact_and_egf
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorems 1.2(2) and 1.3(2), eqs. (9) and (12), and Section 5.5)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8370. Exact closed-form integer formula and logarithmic Tribonacci exponential generating function apexFreeCorankThreeEGF for labelled apex-free (d + 3)-vertex d-polytopes (d >= 2)."
+    - lean: Mathoverflow352267.corank_three_general_exact_and_egf
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorems 1.2(3) and 1.3(2), eqs. (10) and (12), and Section 5.5)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8382. Exact closed-form formula and exponential generating function generalCorankThreeEGF x = exp x * apexFreeCorankThreeEGF x for all labelled (d + 3)-vertex d-polytopes c(d + 3, d) (d >= 2)."
+    - lean: Mathoverflow352267.corank_three_small_dimensions
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.2, and Section 5.5)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8392. Exact low-dimensional evaluations of c_s(d + 3, d), c_0(d + 3), and c(d + 3, d) for d = 2, 3, 4, 5 (n = 5, 6, 7, 8)."
+    - lean: Mathoverflow352267.asymptotic_constants_and_bounds
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.4, eqs. (6) and (13), and Section 6.1)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8402. Defining cubic uniqueness of invTribonacci (u_* + u_*^2 + u_*^3 = 1) and certified five-decimal enclosures for u_*, x_* = log (1 + u_*), rho_* = x_* / log 2, and C_* = 1 / (1 + u_*)."
+    - lean: Mathoverflow352267.corank_three_simplicial_and_general_asymptotics
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.4, eqs. (14)-(16), and Section 6.3)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8416. Exponential-error asymptotics for c_s(d + 3, d) and c_0(d + 3) together with the sharp second-order asymptotic expansion of c(d + 3, d) as d -> infty."
+    - lean: Mathoverflow352267.corank_three_poisson_apex_distribution
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.4, eq. (17), and Section 6.3)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8432. Limiting Poisson(x_*) distribution of the number of pyramid apices in a uniformly random labelled (d + 3)-vertex d-polytope (exp (-x_*) = 1 / (1 + u_*) = simplicialRatioPrefactor)."
+    - lean: Mathoverflow352267.corank_three_proportion_second_order_asymptotic
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.5, eqs. (18)-(19), and Section 6.4)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8439. Sharp second-order asymptotic expansion, leading asymptotic equivalence, and d-th root decay rate rho_* = log (1 + u_*) / log 2 for the simplicial proportion c_s(d + 3, d) / c(d + 3, d)."
+    - lean: Mathoverflow352267.corank_three_proportion_tendsto_zero
+      source: "paper/mathoverflow_352267.pdf (Section 1.2, Theorem 1.5, eq. (20), and Section 6.4)"
+      kind: theorem
+      status: proved
+      note: "Mathoverflow352267.lean:L8456. Main resolution of MathOverflow question 352267 in the labelled model: the proportion c_s(d + 3, d) / c(d + 3, d) of combinatorial types of simplicial d-polytopes among all full-dimensional convex d-polytopes on d + 3 labelled vertices tends to 0 as d -> infty."
