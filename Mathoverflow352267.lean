@@ -2206,8 +2206,8 @@ private theorem q1v {n : ℕ} (hn : 3 ≤ n) (σ : Fin n ≃ Fin n) :
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr (Or.inl ⟨i,rfl⟩))
   · exact a1 ▸ P k
- let E : (Fin n ≃ Fin n) → Finset (Finset (Fin n)) := fun A => univ.image fun k : Fin n => {A k, A
-  ⟨(k.1+1) % n,mod_lt _ o⟩}
+ let E : (Fin n ≃ Fin n) → Finset (Finset (Fin n)) := fun A => univ.image fun k : Fin n => {A k,
+  A ⟨(k.1+1) % n,mod_lt _ o⟩}
  have M : ∀ y < 2*n, y % n = if y < n then y else y-n := fun y hy => by
   split_ifs with g
   · exact mod_eq_of_lt g
